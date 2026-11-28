@@ -48,6 +48,8 @@ export interface PropertyContact {
   phone: string;
   address: string;
   ownerName?: string;
+  /** When the owner agreed to share this contact with pass holders. */
+  consentAt?: FsTime;
 }
 
 // ─── Tenant Pass (₹50 → 7 days, up to 5 contacts) ─────────────────────────────

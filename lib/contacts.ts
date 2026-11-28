@@ -17,7 +17,7 @@ export async function getContact(propertyId: string): Promise<PropertyContact | 
 }
 
 export async function saveContact(propertyId: string, contact: PropertyContact) {
-  await setDoc(contactRef(propertyId), contact);
+  await setDoc(contactRef(propertyId), contact, { merge: true });
 }
 
 /** All contacts this tenant has unlocked, keyed by propertyId. */

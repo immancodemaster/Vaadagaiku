@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
@@ -34,6 +36,7 @@ export default function AddPropertyPage() {
   const [lat, setLat]                     = useState<number | null>(null);
   const [lng, setLng]                     = useState<number | null>(null);
   const [locLoading, setLocLoading]       = useState(false);
+  const [consent, setConsent]             = useState(false);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   const captureLocation = () => {
@@ -83,6 +86,7 @@ export default function AddPropertyPage() {
     if (!form.location.trim()) return t('location_area');
     if (!form.address.trim()) return t('full_address');
     if (!form.phone.trim() || form.phone.length < 10) return t('valid_phone');
+    if (!consent) return t('contact_consent_required');
     return null;
   };
 
@@ -111,6 +115,7 @@ export default function AddPropertyPage() {
       const batch = writeBatch(db);
       batch.set(contactRef(propertyRef.id), {
         phone: form.phone.trim(), address: form.address.trim(), ownerName: userProfile.name,
+        consentAt: serverTimestamp(),
       });
       batch.set(propertyRef, {
         userId: firebaseUser.uid, lenderName: userProfile.name, propertyType,
@@ -264,6 +269,15 @@ export default function AddPropertyPage() {
             </div>
           </div>
         </div>
+
+        <label className="flex items-start gap-3 bg-orange-50 border border-orange-100 rounded-xl px-4 py-3 cursor-pointer">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-orange-500 flex-shrink-0" />
+          <span className="text-sm text-gray-700">
+            {t('contact_consent')}{' '}
+            <Link href="/terms" target="_blank" className="text-orange-600 underline">{t('terms_link')}</Link>
+          </span>
+        </label>
 
         {error && <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm">{error}</div>}
 

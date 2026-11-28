@@ -223,6 +223,9 @@ const T = {
     pay_failed: 'Payment failed. Try again.',
     pay_pending: 'Payment is still processing. If money was deducted, your pass will activate in a few minutes.',
     pay_success: 'Payment successful — your Tenant Pass is active!',
+    contact_consent: 'I own this property (or am authorised to rent it) and agree that my phone number and address can be shown to tenants with a Tenant Pass.',
+    contact_consent_required: 'Please tick the consent box to publish.',
+    terms_link: 'Terms',
   },
 
   ta: {
@@ -447,6 +450,9 @@ const T = {
     pay_failed: 'பணம் செலுத்துதல் தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.',
     pay_pending: 'பேமெண்ட் இன்னும் செயலாக்கத்தில் உள்ளது. பணம் கழிக்கப்பட்டிருந்தால், சில நிமிடங்களில் பாஸ் செயல்படும்.',
     pay_success: 'பணம் செலுத்தப்பட்டது — உங்கள் டெனன்ட் பாஸ் செயலில் உள்ளது!',
+    contact_consent: 'இந்த சொத்து என்னுடையது (அல்லது வாடகைக்கு விட எனக்கு அனுமதி உள்ளது). டெனன்ட் பாஸ் உள்ள வாடகைதாரர்களுக்கு என் போன் எண் மற்றும் முகவரியைக் காட்ட ஒப்புக்கொள்கிறேன்.',
+    contact_consent_required: 'வெளியிட ஒப்புதல் பெட்டியை டிக் செய்யவும்.',
+    terms_link: 'விதிமுறைகள்',
   },
 } as const;
 
