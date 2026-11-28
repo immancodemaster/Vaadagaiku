@@ -23,7 +23,7 @@ export default function AdminUsers() {
       const [usersSnap, propsSnap, paymentsSnap] = await Promise.all([
         getDocs(collection(db, 'users')),
         getDocs(collection(db, 'properties')),
-        getDocs(query(collection(db, 'payments'), where('status', '==', 'completed'))),
+        getDocs(collection(db, 'unlocks')),
       ]);
 
       const propsByUser: Record<string, number> = {};

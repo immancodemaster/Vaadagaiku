@@ -30,13 +30,14 @@ export default function AdminDeals() {
           const data = { id: d.id, ...d.data() } as Payment;
           const [userSnap, propSnap] = await Promise.all([
             getDoc(doc(db, 'users', data.userId)),
-            getDoc(doc(db, 'properties', data.propertyId)),
+            data.propertyId ? getDoc(doc(db, 'properties', data.propertyId)) : Promise.resolve(null),
           ]);
           return {
             ...data,
             tenantName:  userSnap.exists() ? userSnap.data().name : 'Unknown',
             tenantPhone: userSnap.exists() ? userSnap.data().phone : '',
-            lenderName:  propSnap.exists() ? propSnap.data().lenderName : '—',
+            // Tenant Pass payments are not tied to one property.
+            lenderName:  propSnap?.exists() ? propSnap.data().lenderName : (data.product === 'tenant_pass' ? 'Tenant Pass' : '—'),
           } as DealRow;
         })
       );
@@ -53,7 +54,7 @@ export default function AdminDeals() {
   };
 
   const successCount = deals.filter((d) => d.happy).length;
-  const totalRevenue = deals.length * 50;
+  const totalRevenue = deals.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
   return (
     <div>

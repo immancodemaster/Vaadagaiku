@@ -9,10 +9,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { ArrowLeft, Video, X, CheckCircle, Save, Home, Building2 } from 'lucide-react';
 import { Property, PropertyType } from '@/types';
+import { getContact, saveContact } from '@/lib/contacts';
 
 export default function EditPropertyPage() {
   const { id } = useParams<{ id: string }>();
-  const { firebaseUser } = useAuth();
+  const { firebaseUser, userProfile } = useAuth();
   const router = useRouter();
 
   const [propertyType, setPropertyType] = useState<PropertyType>('residential');
@@ -58,14 +59,16 @@ export default function EditPropertyPage() {
         return;
       }
       const data = snap.data() as Property;
+      const contact = await getContact(id);
       setPropertyType(data.propertyType ?? 'residential');
       setForm({
         title: data.title,
         description: data.description ?? '',
         rent: String(data.rent),
         location: data.location,
-        address: data.address,
-        phone: data.phone,
+        // Old listings may still have phone/address on the public doc (pre-migration).
+        address: contact?.address ?? data.address ?? '',
+        phone: contact?.phone ?? data.phone ?? '',
       });
       setExistingVideoUrl(data.videoUrl ?? '');
       if (data.lat) setLat(data.lat);
@@ -130,11 +133,14 @@ export default function EditPropertyPage() {
         description: form.description.trim(),
         rent: Number(form.rent),
         location: form.location.trim(),
-        address: form.address.trim(),
-        phone: form.phone.trim(),
         videoUrl,
         ...(lat !== null && lng !== null ? { lat, lng } : {}),
         updatedAt: serverTimestamp(),
+      });
+      await saveContact(id, {
+        phone: form.phone.trim(),
+        address: form.address.trim(),
+        ownerName: userProfile?.name ?? '',
       });
 
       setSuccess(true);

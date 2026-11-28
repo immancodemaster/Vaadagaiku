@@ -6,6 +6,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
+import { loadUnlockedContacts } from '@/lib/contacts';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import PropertyDetailModal from '@/components/PropertyDetailModal';
 import { ArrowLeft, MapPin, Eye } from 'lucide-react';
@@ -34,10 +35,10 @@ export default function SavedPage() {
   useEffect(() => {
     if (!firebaseUser) return;
     const load = async () => {
-      const [saveSnap, likeSnap, paySnap] = await Promise.all([
+      const [saveSnap, likeSnap, unlocked] = await Promise.all([
         getDocs(query(collection(db, 'saves'), where('userId', '==', firebaseUser.uid))),
         getDocs(query(collection(db, 'likes'), where('userId', '==', firebaseUser.uid))),
-        getDocs(query(collection(db, 'payments'), where('userId', '==', firebaseUser.uid), where('status', '==', 'completed'))),
+        loadUnlockedContacts(firebaseUser.uid),
       ]);
 
       const savedPropIds = saveSnap.docs.map((d) => d.data().propertyId as string);
@@ -53,16 +54,7 @@ export default function SavedPage() {
         })
       );
 
-      // Load unlocked
-      const unlocked: Record<string, { phone: string; address: string }> = {};
-      await Promise.all(
-        paySnap.docs.map(async (pd) => {
-          const { propertyId } = pd.data();
-          if (propMap[propertyId]) {
-            unlocked[propertyId] = { phone: propMap[propertyId].phone, address: propMap[propertyId].address };
-          }
-        })
-      );
+      // Load unlocked contacts (private subcollection, readable after unlock)
       setUnlockedMap(unlocked);
 
       setSavedProps(savedPropIds.filter((id) => propMap[id]).map((id) => ({ ...propMap[id], isSaved: true, isLiked: likedPropIds.includes(id) })));

@@ -14,10 +14,14 @@ import {
 } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
+import { getContact, contactRef } from '@/lib/contacts';
 import Navbar from '@/components/Navbar';
 import PropertyCard from '@/components/PropertyCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Plus, Trash2, Star, StarOff, Home, Pencil } from 'lucide-react';
+
+const byNewest = (a: Property, b: Property) =>
+  ((b.createdAt as any)?.seconds ?? 0) - ((a.createdAt as any)?.seconds ?? 0);
 
 export default function LenderPage() {
   const { firebaseUser, userProfile, loading: authLoading } = useAuth();
@@ -39,7 +43,12 @@ export default function LenderPage() {
     );
     const unsub = onSnapshot(q,
       (snap) => {
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property));
+        const base = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property));
+        // Owner can read their own private contact; merge it in for display.
+        Promise.all(base.map(async (p) => ({ ...p, ...(await getContact(p.id)) }))).then((withContact) => {
+          setProperties(withContact.sort(byNewest));
+        });
+        const list = base;
         list.sort((a, b) => {
           const at = (a.createdAt as any)?.seconds ?? 0;
           const bt = (b.createdAt as any)?.seconds ?? 0;
@@ -56,6 +65,7 @@ export default function LenderPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this property?')) return;
     setDeletingId(id);
+    await deleteDoc(contactRef(id)).catch(() => {});
     await deleteDoc(doc(db, 'properties', id));
     setDeletingId(null);
   };

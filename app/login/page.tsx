@@ -80,7 +80,7 @@ export default function LoginPage() {
       resetRecaptcha();
       const code: string = err?.code ?? '';
       if (code.includes('too-many-requests'))   setError('Too many attempts. Wait a few minutes.');
-      else if (code.includes('quota-exceeded')) setError('Daily SMS limit reached. Use test number +91 9999999999 / 123456.');
+      else if (code.includes('quota-exceeded')) setError('Too many OTP requests today. Please try again later.');
       else if (code.includes('operation-not-allowed')) setError('Phone auth not enabled in Firebase. Enable it in Firebase Console → Authentication → Sign-in method → Phone → Save.');
       else setError(`Error: ${code || err?.message}`);
     } finally {

@@ -3,7 +3,8 @@
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { contactRef } from '@/lib/contacts';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -105,16 +106,22 @@ export default function AddPropertyPage() {
         });
         setUploading(false);
       }
-      await addDoc(collection(db, 'properties'), {
+      // Public listing + private contact written together (contact is hidden until a tenant unlocks).
+      const propertyRef = doc(collection(db, 'properties'));
+      const batch = writeBatch(db);
+      batch.set(contactRef(propertyRef.id), {
+        phone: form.phone.trim(), address: form.address.trim(), ownerName: userProfile.name,
+      });
+      batch.set(propertyRef, {
         userId: firebaseUser.uid, lenderName: userProfile.name, propertyType,
         title: form.title.trim(), description: form.description.trim(),
         rent: Number(form.rent), location: form.location.trim(),
-        address: form.address.trim(), phone: form.phone.trim(),
         videoUrl, views: 0, likesCount: 0, savesCount: 0,
         featured: false, available: true, verified: false,
         ...(lat !== null && lng !== null ? { lat, lng } : {}),
         createdAt: serverTimestamp(),
       });
+      await batch.commit();
       setSuccess(true);
       setTimeout(() => router.replace('/lender'), 1500);
     } catch (err: any) {
