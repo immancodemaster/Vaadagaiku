@@ -3,13 +3,15 @@
 // TODO(owner): replace every "TODO" value with the real details.
 export const BUSINESS = {
   brand: 'Vaadagaiku (வாடகைக்கு)',
-  legalName: 'TODO: Name exactly as on PAN / Udyam',
-  address: 'TODO: Full postal address, Thanjavur, Tamil Nadu – PIN',
+  // Proprietorship: legal name = proprietor (as on PAN) + Udyam enterprise name.
+  legalName: 'S Immanuvel (Proprietor), SIA Digital Solution',
+  address: '15, Sengamala Nachi Amman Kovil Street, Rajappa Nagar, MC Road, Thanjavur, Tamil Nadu – 613007',
   email: 'TODO: support@your-domain',
   phone: 'TODO: +91 XXXXX XXXXX',
   supportHours: 'Monday – Saturday, 10:00 AM – 7:00 PM IST',
-  grievanceOfficer: 'TODO: Grievance officer name',
+  grievanceOfficer: 'S Immanuvel',
   website: process.env.NEXT_PUBLIC_APP_URL || 'https://vaadagaiku.in',
+  udyamNumber: 'UDYAM-TN-22-0083676',
   serviceAreas: 'Thanjavur, Kumbakonam and Thiruvarur',
   lastUpdated: '28 November 2026',
 };

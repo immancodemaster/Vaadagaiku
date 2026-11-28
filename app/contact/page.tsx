@@ -12,6 +12,7 @@ export default function ContactPage() {
       <div className="rounded-2xl border border-gray-200 p-5 space-y-2">
         <div><span className="text-gray-500">Business name:</span> <b>{BUSINESS.legalName}</b></div>
         <div><span className="text-gray-500">Brand:</span> {BUSINESS.brand}</div>
+        <div><span className="text-gray-500">Udyam (MSME) No.:</span> {BUSINESS.udyamNumber}</div>
         <div><span className="text-gray-500">Address:</span> {BUSINESS.address}</div>
         <div><span className="text-gray-500">Email:</span> {BUSINESS.email}</div>
         <div><span className="text-gray-500">Phone:</span> {BUSINESS.phone}</div>
