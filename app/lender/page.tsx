@@ -18,7 +18,7 @@ import { getContact, contactRef } from '@/lib/contacts';
 import Navbar from '@/components/Navbar';
 import PropertyCard from '@/components/PropertyCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { Plus, Trash2, Star, StarOff, Home, Pencil } from 'lucide-react';
+import { Plus, Trash2, Star, Home, Pencil } from 'lucide-react';
 
 const byNewest = (a: Property, b: Property) =>
   ((b.createdAt as any)?.seconds ?? 0) - ((a.createdAt as any)?.seconds ?? 0);
@@ -68,10 +68,6 @@ export default function LenderPage() {
     await deleteDoc(contactRef(id)).catch(() => {});
     await deleteDoc(doc(db, 'properties', id));
     setDeletingId(null);
-  };
-
-  const toggleFeatured = async (id: string, current: boolean) => {
-    await updateDoc(doc(db, 'properties', id), { featured: !current });
   };
 
   const toggleAvailable = async (id: string, current: boolean) => {
@@ -145,17 +141,12 @@ export default function LenderPage() {
                 >
                   {p.available ? '✅ Available' : '🏠 Occupied'}
                 </button>
-                <button
-                  onClick={() => toggleFeatured(p.id, p.featured)}
-                  className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                    p.featured
-                      ? 'bg-yellow-50 text-yellow-700 border-yellow-200'
-                      : 'bg-gray-100 text-gray-500 border-gray-200'
-                  }`}
-                >
-                  {p.featured ? <Star size={12} fill="currentColor" /> : <StarOff size={12} />}
-                  {p.featured ? 'Featured' : 'Feature'}
-                </button>
+                {/* Featured is set by Vaadagaiku admins (later: paid Boost). */}
+                {p.featured && (
+                  <span className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border bg-yellow-50 text-yellow-700 border-yellow-200">
+                    <Star size={12} fill="currentColor" /> Featured
+                  </span>
+                )}
                 <button
                   onClick={() => handleDelete(p.id)}
                   disabled={deletingId === p.id}

@@ -62,6 +62,9 @@ b.set(doc(L, 'properties/p2'), { userId: 'lender1', title: 'Shop', verified: fal
 b.set(doc(L, 'properties/p2/private/contact'), { phone: '9', address: 'x' });
 await t('lender creates listing + contact in one batch', assertSucceeds(b.commit()));
 await t('lender cannot self-verify', assertFails(updateDoc(doc(L, 'properties/p1'), { verified: true })));
+await t('lender cannot self-feature', assertFails(updateDoc(doc(L, 'properties/p1'), { featured: true })));
+await t('lender cannot create a featured listing', assertFails(setDoc(doc(L, 'properties/p7'), { userId: 'lender1', verified: false, featured: true })));
+await t('admin features a listing', assertSucceeds(updateDoc(doc(A, 'properties/p1'), { featured: true })));
 await t('lender edits own title', assertSucceeds(updateDoc(doc(L, 'properties/p1'), { title: 'House 2' })));
 await t('lender updates own contact', assertSucceeds(setDoc(doc(L, 'properties/p1/private/contact'), { phone: '8', address: 'y' })));
 await t('other user cannot edit contact', assertFails(setDoc(doc(T1, 'properties/p1/private/contact'), { phone: '0', address: 'z' })));

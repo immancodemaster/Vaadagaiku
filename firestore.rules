@@ -46,11 +46,13 @@ service cloud.firestore {
       allow create: if isLender()
         && request.resource.data.userId == uid()
         && request.resource.data.verified == false
+        && request.resource.data.get('featured', false) == false
         && !request.resource.data.keys().hasAny(['phone', 'address']);
 
-      // Owner edits their listing (cannot verify itself or change owner).
+      // Owner edits their listing (cannot verify/feature itself or change owner).
+      // `featured` is admin-only for now; later it becomes the paid ₹99 Boost.
       allow update: if signedIn() && resource.data.userId == uid()
-        && !changed().hasAny(['userId', 'verified', 'phone', 'address']);
+        && !changed().hasAny(['userId', 'verified', 'featured', 'phone', 'address']);
 
       // Anyone signed in can bump counters (views / likes / saves) by ±1.
       allow update: if signedIn()

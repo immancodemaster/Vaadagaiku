@@ -34,6 +34,11 @@ export default function AdminProperties() {
     setProperties((prev) => prev.map((p) => p.id === id ? { ...p, verified: !current } : p));
   };
 
+  const toggleFeatured = async (id: string, current: boolean) => {
+    await updateDoc(doc(db, 'properties', id), { featured: !current });
+    setProperties((prev) => prev.map((p) => p.id === id ? { ...p, featured: !current } : p));
+  };
+
   const filtered = properties.filter((p) => {
     const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.location.toLowerCase().includes(search.toLowerCase()) ||
@@ -148,6 +153,16 @@ export default function AdminProperties() {
                           }`}
                         >
                           {p.verified ? 'Unverify' : '✅ Verify'}
+                        </button>
+                        <button
+                          onClick={() => toggleFeatured(p.id, !!p.featured)}
+                          className={`px-2 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                            p.featured
+                              ? 'bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100'
+                              : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-yellow-50'
+                          }`}
+                        >
+                          {p.featured ? '⭐ Featured' : '☆ Feature'}
                         </button>
                         {p.lat && p.lng && (
                           <a
