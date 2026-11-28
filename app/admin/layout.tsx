@@ -8,8 +8,9 @@ import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import type { TranslationKey } from '@/lib/translations';
+import { HOURLY_ENABLED } from '@/lib/features';
 
-const NAV: { href: string; key: TranslationKey; icon: string }[] = [
+const ALL_NAV: { href: string; key: TranslationKey; icon: string }[] = [
   { href: '/admin',            key: 'nav_dashboard',  icon: '📊' },
   { href: '/admin/properties', key: 'nav_properties', icon: '🏠' },
   { href: '/admin/users',      key: 'nav_users',      icon: '👥' },
@@ -17,6 +18,7 @@ const NAV: { href: string; key: TranslationKey; icon: string }[] = [
   { href: '/admin/hourly',     key: 'nav_bookings',   icon: '⚽' },
   { href: '/admin/map',        key: 'nav_map',        icon: '🗺' },
 ];
+const NAV = ALL_NAV.filter((n) => HOURLY_ENABLED || n.href !== '/admin/hourly');
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { firebaseUser, userProfile, loading } = useAuth();

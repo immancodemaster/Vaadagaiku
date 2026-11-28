@@ -6,6 +6,7 @@ import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, getDocs } from 'firebase/firestore';
 import { loadUnlockedContacts } from '@/lib/contacts';
 import { confirmPass } from '@/components/PaymentModal';
+import { HOURLY_ENABLED } from '@/lib/features';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Property } from '@/types';
@@ -105,7 +106,8 @@ export default function TenantPage() {
         </div>
       )}
 
-      {/* Tab toggle */}
+      {/* Tab toggle (only when hourly turfs are enabled) */}
+      {HOURLY_ENABLED && (
       <div className="px-4 pt-3 pb-1">
         <div className="flex bg-orange-50 border border-orange-100 p-1 rounded-2xl">
           <button
@@ -126,6 +128,7 @@ export default function TenantPage() {
           </button>
         </div>
       </div>
+      )}
 
       <FilterBar filters={filters} onChange={setFilters} />
 

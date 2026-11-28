@@ -15,6 +15,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
 import { getContact, contactRef } from '@/lib/contacts';
+import { HOURLY_ENABLED } from '@/lib/features';
 import Navbar from '@/components/Navbar';
 import PropertyCard from '@/components/PropertyCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -87,6 +88,7 @@ export default function LenderPage() {
       <Navbar showAdd onAdd={() => router.push('/lender/add-property')} />
 
       {/* Houses / Turfs toggle */}
+      {HOURLY_ENABLED && (
       <div className="px-4 pt-3 pb-1">
         <div className="flex bg-orange-50 border border-orange-100 p-1 rounded-2xl">
           <button
@@ -102,6 +104,7 @@ export default function LenderPage() {
           </button>
         </div>
       </div>
+      )}
 
       <div className="px-4 pt-4 pb-20">
         <h1 className="section-title mb-1">My Listings</h1>

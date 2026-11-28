@@ -103,7 +103,7 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // ─── Hourly venues (unchanged; payments here still client-side — see notes) ─
+    // ─── Hourly venues (hidden at launch — NEXT_PUBLIC_ENABLE_HOURLY) ──────────
     match /venues/{venueId} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.ownerId == uid();
@@ -111,7 +111,9 @@ service cloud.firestore {
     }
     match /bookings/{bookingId} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.userId == uid();
+      // Disabled: bookings were created from the browser after an unverified payment.
+      // Rebuild with a server API before turning NEXT_PUBLIC_ENABLE_HOURLY back on.
+      allow create: if false;
       allow update: if isAdmin();
       allow delete: if false;
     }
