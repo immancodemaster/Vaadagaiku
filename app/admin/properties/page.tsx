@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, getDocs, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
-import { withPrivateLocation } from '@/lib/contacts';
+import { withPrivateLocation, contactRef } from '@/lib/contacts';
 
 type Filter = 'all' | 'verified' | 'unverified' | 'occupied' | 'location';
 
 export default function AdminProperties() {
   const { firebaseUser } = useAuth();
+  const router = useRouter();
   const [properties, setProperties] = useState<Property[]>([]);
   const [filter, setFilter]         = useState<Filter>('all');
   const [search, setSearch]         = useState('');
@@ -40,6 +42,19 @@ export default function AdminProperties() {
     setProperties((prev) => prev.map((p) => p.id === id ? { ...p, featured: !current } : p));
   };
 
+  // Owner called to say the house is rented / free again (assisted listings are managed by admin).
+  const toggleAvailable = async (id: string, current: boolean) => {
+    await updateDoc(doc(db, 'properties', id), { available: !current });
+    setProperties((prev) => prev.map((p) => p.id === id ? { ...p, available: !current } : p));
+  };
+
+  const remove = async (id: string, title: string) => {
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    await deleteDoc(contactRef(id)).catch(() => {});
+    await deleteDoc(doc(db, 'properties', id));
+    setProperties((prev) => prev.filter((p) => p.id !== id));
+  };
+
   const filtered = properties.filter((p) => {
     const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.location.toLowerCase().includes(search.toLowerCase()) ||
@@ -63,7 +78,15 @@ export default function AdminProperties() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Properties</h1>
+      <div className="flex items-center justify-between mb-4 gap-2">
+        <h1 className="text-2xl font-bold text-gray-900">Properties</h1>
+        <button
+          onClick={() => router.push('/lender/add-property')}
+          className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-3 py-2 rounded-xl"
+        >
+          ➕ Add listing for owner
+        </button>
+      </div>
 
       {/* Search */}
       <input
@@ -127,7 +150,10 @@ export default function AdminProperties() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{p.lenderName}</td>
+                    <td className="px-4 py-3 text-gray-700">
+                      {p.lenderName}
+                      {(p as any).assisted && <div className="text-[10px] text-green-600 font-semibold">🤝 Assisted</div>}
+                    </td>
                     <td className="px-4 py-3 text-right font-semibold text-orange-600">₹{p.rent?.toLocaleString('en-IN')}</td>
                     <td className="px-4 py-3 text-right text-gray-500">{p.views ?? 0}</td>
                     <td className="px-4 py-3 text-right text-gray-500">{p.likesCount ?? 0}</td>
@@ -164,6 +190,26 @@ export default function AdminProperties() {
                           }`}
                         >
                           {p.featured ? '⭐ Featured' : '☆ Feature'}
+                        </button>
+                        <button
+                          onClick={() => toggleAvailable(p.id, p.available !== false)}
+                          className="px-2 py-1 rounded-lg text-xs font-semibold border bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                        >
+                          {p.available !== false ? '🏚 Occupied' : '✅ Available'}
+                        </button>
+                        {p.userId === firebaseUser?.uid && (
+                          <button
+                            onClick={() => router.push(`/lender/edit-property/${p.id}`)}
+                            className="px-2 py-1 rounded-lg text-xs font-semibold border bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100"
+                          >
+                            ✏️
+                          </button>
+                        )}
+                        <button
+                          onClick={() => remove(p.id, p.title)}
+                          className="px-2 py-1 rounded-lg text-xs font-semibold border bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                        >
+                          🗑
                         </button>
                         {p.lat && p.lng && (
                           <a

@@ -148,7 +148,7 @@ export default function EditPropertyPage() {
       });
 
       setSuccess(true);
-      setTimeout(() => router.replace('/lender'), 1200);
+      setTimeout(() => router.replace(userProfile?.role === 'admin' ? '/admin/properties' : '/lender'), 1200);
     } catch (err: any) {
       setError(err.message || 'Failed to save. Try again.');
       setSaving(false);

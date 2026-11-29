@@ -10,6 +10,7 @@ import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signOut }
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import OwnerHelpCard from '@/components/OwnerHelpCard';
 import { ArrowRight, RefreshCw, Home, Search, User } from 'lucide-react';
 
 declare global {
@@ -293,6 +294,10 @@ export default function LoginPage() {
               {loading ? <LoadingSpinner size="sm" /> : 'Get Started'}
             </button>
           </div>
+        )}
+
+        {role === 'lender' && (step === 'role' || step === 'phone') && (
+          <div className="mt-4"><OwnerHelpCard compact /></div>
         )}
 
         <p className="text-center text-gray-400 text-xs mt-6 px-4 pb-3">
