@@ -74,6 +74,11 @@ await t('tenant cannot set views to 1000', assertFails(updateDoc(doc(T1, 'proper
 await t('admin verifies listing', assertSucceeds(updateDoc(doc(A, 'properties/p1'), { verified: true })));
 await t('admin marks deal happy', assertSucceeds(updateDoc(doc(A, 'payments/pass_x'), { happy: true })));
 
+console.log('Settings');
+await t('anyone can read settings', assertSucceeds(getDoc(doc(anon, 'settings/app'))));
+await t('tenant cannot turn off payments', assertFails(setDoc(doc(T1, 'settings/app'), { tenantPassRequired: false })));
+await t('admin can change settings', assertSucceeds(setDoc(doc(A, 'settings/app'), { tenantPassRequired: false })));
+
 console.log('Hourly (disabled)');
 await t('tenant cannot create a booking', assertFails(setDoc(doc(T1, 'bookings/b1'), { userId: 'tenant1', venueId: 'v1', amount: 0 })));
 

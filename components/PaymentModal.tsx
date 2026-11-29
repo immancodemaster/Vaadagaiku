@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { usePass } from '@/hooks/usePass';
+import { useAppSettings } from '@/hooks/useAppSettings';
+import { isFreeMode } from '@/lib/app-settings';
 import { authedPost, ApiError } from '@/lib/api';
 import { PASS_CONTACTS, PASS_DAYS, PASS_PRICE_INR } from '@/lib/pass-config';
 import { Property } from '@/types';
 import LoadingSpinner from './LoadingSpinner';
-import { Lock, X, ShieldCheck, Ticket } from 'lucide-react';
+import { Lock, X, ShieldCheck, Ticket, Gift } from 'lucide-react';
 
 declare global {
   interface Window {
@@ -54,6 +56,8 @@ export default function PaymentModal({ property, onClose, onSuccess }: Props) {
   const { userProfile } = useAuth();
   const { t } = useLanguage();
   const { pass, loading: passLoading } = usePass();
+  const { settings, loading: settingsLoading } = useAppSettings();
+  const free = isFreeMode(settings);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -69,7 +73,8 @@ export default function PaymentModal({ property, onClose, onSuccess }: Props) {
     try {
       await unlock();
     } catch (err) {
-      setError(err instanceof ApiError && err.message === 'NO_PASS' ? t('pass_none') : (err as Error).message);
+      const msg = err instanceof ApiError ? err.message : (err as Error).message;
+      setError(msg === 'NO_PASS' ? t('pass_none') : msg === 'FREE_LIMIT' ? t('free_limit_reached') : msg);
       setBusy(false);
     }
   };
@@ -117,8 +122,25 @@ export default function PaymentModal({ property, onClose, onSuccess }: Props) {
           <div className="text-gray-500 text-sm">{property.location}</div>
         </div>
 
-        {passLoading ? (
+        {passLoading || settingsLoading ? (
           <div className="flex justify-center py-6"><LoadingSpinner /></div>
+        ) : free ? (
+          <>
+            <div className="flex items-start gap-3 mb-6 bg-green-50 rounded-xl px-4 py-3">
+              <Gift size={18} className="text-green-600 flex-shrink-0 mt-0.5" />
+              <span className="text-sm text-green-800">
+                <b>{t('free_offer_title')}</b><br />
+                {t('free_offer_desc').replace('{n}', String(settings.freeDailyLimit))}
+                {settings.freeUntil && (
+                  <> · {t('pass_valid_till')} {new Date(settings.freeUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</>
+                )}
+              </span>
+            </div>
+            {error && <p className="text-red-500 text-sm mb-4 text-center">{error}</p>}
+            <button onClick={handleUsePass} disabled={busy} className="btn-primary flex items-center justify-center gap-2">
+              {busy ? <LoadingSpinner size="sm" /> : t('free_unlock')}
+            </button>
+          </>
         ) : pass ? (
           <>
             <div className="flex items-center gap-3 mb-6 bg-green-50 rounded-xl px-4 py-3">

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { useLanguage } from '@/contexts/LanguageContext';
+import AdminSettingsCard from '@/components/AdminSettingsCard';
 
 interface Stats {
   activeHouses: number;
@@ -119,6 +120,8 @@ export default function AdminDashboard() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-6">{t('admin_dashboard')}</h1>
+
+      <AdminSettingsCard />
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">

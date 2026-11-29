@@ -2,6 +2,7 @@ import { db, admin } from '@/lib/firebase-admin';
 import { requireUser, errorResponse, HttpError } from '@/lib/server/auth';
 import { createOrder } from '@/lib/server/cashfree';
 import { PASS_CONTACTS, PASS_DAYS, PASS_PRICE_INR } from '@/lib/pass-config';
+import { isFreeMode, parseSettings } from '@/lib/app-settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +10,11 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   try {
     const { uid, phone } = await requireUser(req);
+
+    const settingsSnap = await db.collection('settings').doc('app').get();
+    if (isFreeMode(parseSettings(settingsSnap.data()))) {
+      throw new HttpError(400, 'Contacts are free right now. No pass needed.');
+    }
 
     const userSnap = await db.collection('users').doc(uid).get();
     if (!userSnap.exists || userSnap.data()?.role !== 'tenant') {
