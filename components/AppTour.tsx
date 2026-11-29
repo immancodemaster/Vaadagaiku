@@ -27,8 +27,8 @@ const STEPS: Record<Role, Step[]> = {
       ta: ['உங்கள் எண் பாதுகாப்பாக இருக்கும்', 'உங்கள் போன், முகவரி உண்மையான வாடகைதாரர்களுக்கு மட்டுமே தெரியும்.'] },
     { icon: '✅', en: ['Rented out?', 'Tap "Available" to switch it to "Occupied" and hide it, or delete it.'],
       ta: ['வாடகைக்கு விட்டுவிட்டீர்களா?', '"Available" பட்டனைத் தட்டி "Occupied" ஆக மாற்றி பதிவை மறைக்கலாம், அல்லது நீக்கலாம்.'] },
-    { icon: '📞', en: ['Need help?', 'Use the green "Call us" button. We will come and list it for you.'],
-      ta: ['உதவி வேண்டுமா?', 'பச்சை "அழைக்கவும்" பட்டனைத் தட்டுங்கள். நாங்களே வந்து பதிவு செய்து தருவோம்.'] },
+    { icon: '📞', en: ['Need help?', 'Tap the green "Request help" button. Our team will call you and come to list it.'],
+      ta: ['உதவி வேண்டுமா?', 'பச்சை "உதவி கேளுங்கள்" பட்டனைத் தட்டுங்கள். எங்கள் குழு அழைத்து, வந்து பதிவு செய்யும்.'] },
   ],
 };
 

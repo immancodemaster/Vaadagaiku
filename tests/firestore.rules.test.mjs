@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
-import { doc, getDoc, setDoc, updateDoc, writeBatch, collection, increment, getDocs, query, where, deleteField } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, writeBatch, collection, increment, getDocs, query, where, deleteField, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'vaadagaiku-test',
@@ -90,6 +90,13 @@ console.log('Settings');
 await t('anyone can read settings', assertSucceeds(getDoc(doc(anon, 'settings/app'))));
 await t('tenant cannot turn off payments', assertFails(setDoc(doc(T1, 'settings/app'), { tenantPassRequired: false })));
 await t('admin can change settings', assertSucceeds(setDoc(doc(A, 'settings/app'), { tenantPassRequired: false })));
+
+console.log('Help requests');
+await t('logged-out owner can request help', assertSucceeds(addDoc(collection(anon, 'helpRequests'), { name: 'Paati', phone: '+919876543210', area: 'Thanjavur', status: 'new', createdAt: serverTimestamp() })));
+await t('bad phone is rejected', assertFails(addDoc(collection(anon, 'helpRequests'), { name: 'x', phone: '12345', status: 'new', createdAt: serverTimestamp() })));
+await t('extra fields are rejected', assertFails(addDoc(collection(anon, 'helpRequests'), { name: 'x', phone: '+919876543210', status: 'done', createdAt: serverTimestamp() })));
+await t('tenant cannot read help requests', assertFails(getDocs(collection(T1, 'helpRequests'))));
+await t('admin reads help requests', assertSucceeds(getDocs(collection(A, 'helpRequests'))));
 
 console.log('Hourly (disabled)');
 await t('tenant reads own booking', assertSucceeds(getDoc(doc(T1, 'bookings/bk1'))));
