@@ -91,6 +91,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ─── App settings (Tenant Pass on/off etc.): everyone reads, only admins write ──
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // ─── Saves / likes ────────────────────────────────────────────────────────
     match /saves/{saveId} {
       allow read, delete: if signedIn() && resource.data.userId == uid();
