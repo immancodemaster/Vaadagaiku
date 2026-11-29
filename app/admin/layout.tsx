@@ -16,6 +16,7 @@ const ALL_NAV: { href: string; key: TranslationKey; icon: string }[] = [
   { href: '/admin/users',      key: 'nav_users',      icon: '👥' },
   { href: '/admin/deals',      key: 'nav_deals',      icon: '🤝' },
   { href: '/admin/hourly',     key: 'nav_bookings',   icon: '⚽' },
+  { href: '/admin/help',       key: 'nav_help',       icon: '🙋' },
   { href: '/admin/map',        key: 'nav_map',        icon: '🗺' },
 ];
 const NAV = ALL_NAV.filter((n) => HOURLY_ENABLED || n.href !== '/admin/hourly');

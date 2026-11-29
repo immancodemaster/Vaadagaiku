@@ -105,6 +105,19 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ─── Owner help requests ("our team will call and list it for you") ─────────
+    // Anyone (even before login) can leave a request; only admins can read or update them.
+    match /helpRequests/{requestId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'area', 'status', 'uid', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^[+]91[6-9][0-9]{9}$')
+        && request.resource.data.get('area', '') is string && request.resource.data.get('area', '').size() <= 80
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && (!('uid' in request.resource.data) || (signedIn() && request.resource.data.uid == uid()));
+      allow read, update, delete: if isAdmin();
+    }
+
     // ─── Saves / likes ────────────────────────────────────────────────────────
     match /saves/{saveId} {
       allow read, delete: if signedIn() && resource.data.userId == uid();
