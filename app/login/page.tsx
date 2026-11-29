@@ -49,16 +49,21 @@ export default function LoginPage() {
     }
   }, [countdown]);
 
+  // reCAPTCHA can't be rendered twice into the same element (and clearing innerHTML doesn't
+  // reset it), so every attempt gets a brand-new child element inside #recaptcha-container.
   const resetRecaptcha = () => {
     try { window.recaptchaVerifier?.clear(); } catch {}
     window.recaptchaVerifier = null;
-    const el = document.getElementById('recaptcha-container');
-    if (el) el.innerHTML = '';
+    const host = document.getElementById('recaptcha-container');
+    if (host) host.replaceChildren();
   };
 
   const getRecaptcha = () => {
     if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      const host = document.getElementById('recaptcha-container');
+      const el = document.createElement('div');
+      host?.appendChild(el);
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, el, {
         size: 'invisible',
         callback: () => {},
         'expired-callback': resetRecaptcha,
@@ -66,6 +71,9 @@ export default function LoginPage() {
     }
     return window.recaptchaVerifier;
   };
+
+  // Instagram / Facebook in-app browsers sometimes block the OTP check.
+  const inAppBrowser = () => /Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent);
 
   const sendOtp = async () => {
     setError('');
@@ -86,7 +94,12 @@ export default function LoginPage() {
       if (code.includes('too-many-requests'))   setError('Too many attempts. Wait a few minutes.');
       else if (code.includes('quota-exceeded')) setError('Too many OTP requests today. Please try again later.');
       else if (code.includes('operation-not-allowed')) setError('Phone auth not enabled in Firebase. Enable it in Firebase Console → Authentication → Sign-in method → Phone → Save.');
-      else setError(`Error: ${code || err?.message}`);
+      else {
+        console.error('[login] send OTP failed', code, err?.message);
+        setError(inAppBrowser()
+          ? 'Could not send OTP here. Tap ⋮ (top right) → "Open in Chrome" and try again.'
+          : 'Could not send OTP. Check the number and try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -228,6 +241,12 @@ export default function LoginPage() {
             <button onClick={sendOtp} disabled={loading} className="btn-primary flex items-center justify-center gap-2">
               {loading ? <LoadingSpinner size="sm" /> : <>Send OTP <ArrowRight size={16} /></>}
             </button>
+            {/* reCAPTCHA badge is hidden (globals.css); Google requires this notice instead. */}
+            <p className="text-[11px] text-gray-400 text-center mt-3 leading-snug">
+              Protected by reCAPTCHA · Google{' '}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline">Privacy</a> &amp;{' '}
+              <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline">Terms</a> apply
+            </p>
           </div>
         )}
 
