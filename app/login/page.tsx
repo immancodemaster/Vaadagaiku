@@ -241,6 +241,12 @@ export default function LoginPage() {
             <button onClick={sendOtp} disabled={loading} className="btn-primary flex items-center justify-center gap-2">
               {loading ? <LoadingSpinner size="sm" /> : <>Send OTP <ArrowRight size={16} /></>}
             </button>
+            {/* reCAPTCHA badge is hidden (globals.css); Google requires this notice instead. */}
+            <p className="text-[11px] text-gray-400 text-center mt-3 leading-snug">
+              Protected by reCAPTCHA · Google{' '}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline">Privacy</a> &amp;{' '}
+              <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline">Terms</a> apply
+            </p>
           </div>
         )}
 
