@@ -68,6 +68,11 @@ await t('lender cannot create with fake views', assertFails(setDoc(doc(L, 'prope
 await t('lender cannot add GPS to public doc later', assertFails(updateDoc(doc(L, 'properties/p1'), { lat: 10.78, lng: 79.13 })));
 await t('lender cannot inflate own views', assertFails(updateDoc(doc(L, 'properties/p1'), { title: 'x', views: 9999 })));
 await t('lender can remove legacy GPS', assertSucceeds(updateDoc(doc(L, 'properties/pgps'), { lat: deleteField(), lng: deleteField() })));
+const ab = writeBatch(A);
+ab.set(doc(A, 'properties/pa'), { userId: 'admin1', title: 'Assisted', verified: false, views: 0, assisted: true });
+ab.set(doc(A, 'properties/pa/private/contact'), { phone: '9', address: 'x', ownerName: 'Paati' });
+await t('admin creates assisted listing + contact', assertSucceeds(ab.commit()));
+await t('admin cannot create a listing for someone else', assertFails(setDoc(doc(A, 'properties/pb'), { userId: 'lender1', verified: false })));
 await t('lender cannot self-verify', assertFails(updateDoc(doc(L, 'properties/p1'), { verified: true })));
 await t('lender cannot self-feature', assertFails(updateDoc(doc(L, 'properties/p1'), { featured: true })));
 await t('lender cannot create a featured listing', assertFails(setDoc(doc(L, 'properties/p7'), { userId: 'lender1', verified: false, featured: true })));

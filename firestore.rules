@@ -45,7 +45,8 @@ service cloud.firestore {
     match /properties/{propertyId} {
       allow read: if true;
 
-      allow create: if isLender()
+      // Lenders list their own property; admins can post an "assisted" listing for an owner (we visit and list it).
+      allow create: if (isLender() || isAdmin())
         && request.resource.data.userId == uid()
         && request.resource.data.verified == false
         && request.resource.data.get('featured', false) == false

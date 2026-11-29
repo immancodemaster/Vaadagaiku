@@ -19,6 +19,8 @@ import { HOURLY_ENABLED } from '@/lib/features';
 import Navbar from '@/components/Navbar';
 import PropertyCard from '@/components/PropertyCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import OwnerHelpCard from '@/components/OwnerHelpCard';
+import AppTour from '@/components/AppTour';
 import { Plus, Trash2, Star, Home, Pencil } from 'lucide-react';
 
 const byNewest = (a: Property, b: Property) =>
@@ -86,6 +88,7 @@ export default function LenderPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar showAdd onAdd={() => router.push('/lender/add-property')} />
+      <AppTour role="lender" />
 
       {/* Houses / Turfs toggle */}
       {HOURLY_ENABLED && (
@@ -109,6 +112,8 @@ export default function LenderPage() {
       <div className="px-4 pt-4 pb-20">
         <h1 className="section-title mb-1">My Listings</h1>
         <p className="text-gray-400 text-sm mb-5">{properties.length} {properties.length === 1 ? 'property' : 'properties'}</p>
+
+        <div className="mb-5"><OwnerHelpCard compact={properties.length > 0} /></div>
 
         {properties.length === 0 ? (
           <div className="text-center py-16">

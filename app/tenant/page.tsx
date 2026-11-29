@@ -10,6 +10,7 @@ import { HOURLY_ENABLED } from '@/lib/features';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Property } from '@/types';
+import AppTour from '@/components/AppTour';
 import Navbar from '@/components/Navbar';
 import FilterBar from '@/components/FilterBar';
 import PropertyCard from '@/components/PropertyCard';
@@ -99,6 +100,7 @@ export default function TenantPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
+      <AppTour role="tenant" />
       {passNotice && (
         <div className="mx-4 mt-3 bg-green-50 border border-green-200 text-green-800 text-sm rounded-xl px-4 py-2 flex justify-between gap-2">
           <span>{passNotice}</span>

@@ -14,16 +14,21 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { ArrowLeft, Video, Upload, X, CheckCircle, Home, Building2 } from 'lucide-react';
 import { PropertyType } from '@/types';
 import { compressVideo } from '@/lib/compressVideo';
+import OwnerHelpCard from '@/components/OwnerHelpCard';
 
 export default function AddPropertyPage() {
   const { firebaseUser, userProfile } = useAuth();
   const { t } = useLanguage();
   const router = useRouter();
+  // Admin "assisted listing": we visit the owner and post the listing for them.
+  // The listing belongs to the admin account; owner name/phone go on the listing and private contact.
+  const isAdmin = userProfile?.role === 'admin';
+  const home = isAdmin ? '/admin/properties' : '/lender';
 
   const [propertyType, setPropertyType] = useState<PropertyType>('residential');
   const [form, setForm] = useState({
-    title: '', description: '', rent: '', location: '', address: '',
-    phone: userProfile?.phone?.replace('+91', '') ?? '',
+    title: '', description: '', rent: '', location: '', address: '', ownerName: '',
+    phone: userProfile?.role === 'admin' ? '' : (userProfile?.phone?.replace('+91', '') ?? ''),
   });
   const [videoFile, setVideoFile]         = useState<File | null>(null);
   const [videoPreview, setVideoPreview]   = useState<string | null>(null);
@@ -81,6 +86,7 @@ export default function AddPropertyPage() {
   };
 
   const validate = () => {
+    if (isAdmin && !form.ownerName.trim()) return t('admin_owner_name');
     if (!form.title.trim()) return t('property_title');
     if (!form.rent || Number(form.rent) <= 0) return t('monthly_rent');
     if (!form.location.trim()) return t('location_area');
@@ -114,12 +120,15 @@ export default function AddPropertyPage() {
       const propertyRef = doc(collection(db, 'properties'));
       const batch = writeBatch(db);
       batch.set(contactRef(propertyRef.id), {
-        phone: form.phone.trim(), address: form.address.trim(), ownerName: userProfile.name,
+        phone: form.phone.trim(), address: form.address.trim(),
+        ownerName: isAdmin ? form.ownerName.trim() : userProfile.name,
+        ...(isAdmin ? { consentBy: 'admin', consentAdminUid: firebaseUser.uid } : {}),
         ...(lat !== null && lng !== null ? { lat, lng } : {}),
         consentAt: serverTimestamp(),
       });
       batch.set(propertyRef, {
-        userId: firebaseUser.uid, lenderName: userProfile.name, propertyType,
+        userId: firebaseUser.uid, lenderName: isAdmin ? form.ownerName.trim() : userProfile.name, propertyType,
+        ...(isAdmin ? { assisted: true } : {}),
         title: form.title.trim(), description: form.description.trim(),
         rent: Number(form.rent), location: form.location.trim(),
         videoUrl, views: 0, likesCount: 0, savesCount: 0,
@@ -128,7 +137,7 @@ export default function AddPropertyPage() {
       });
       await batch.commit();
       setSuccess(true);
-      setTimeout(() => router.replace('/lender'), 1500);
+      setTimeout(() => router.replace(home), 1500);
     } catch (err: any) {
       setError(err.message || t('failed_save'));
       setSaving(false);
@@ -152,11 +161,13 @@ export default function AddPropertyPage() {
           <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400 hover:bg-orange-300 text-white">
             <ArrowLeft size={18} />
           </button>
-          <h1 className="text-white font-bold text-lg">{t('add_property_title')}</h1>
+          <h1 className="text-white font-bold text-lg">{isAdmin ? t('admin_add_for_owner') : t('add_property_title')}</h1>
         </div>
       </div>
 
       <div className="px-4 py-6 space-y-4">
+
+        {!isAdmin && <OwnerHelpCard compact />}
 
         {/* Property Type */}
         <div className="card p-4">
@@ -234,6 +245,12 @@ export default function AddPropertyPage() {
 
         {/* Details */}
         <div className="card p-4 space-y-4">
+          {isAdmin && (
+            <div>
+              <label className="label">{t('admin_owner_name')}</label>
+              <input type="text" value={form.ownerName} onChange={(e) => update('ownerName', e.target.value)} className="input-field" />
+            </div>
+          )}
           <div>
             <label className="label">{t('property_title')}</label>
             <input type="text" placeholder={propertyType === 'residential' ? 'e.g. 2 BHK Near Bus Stand' : 'e.g. Ground Floor Shop, Main Road'}
@@ -274,7 +291,7 @@ export default function AddPropertyPage() {
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
             className="mt-1 h-4 w-4 accent-orange-500 flex-shrink-0" />
           <span className="text-sm text-gray-700">
-            {t('contact_consent')}{' '}
+            {isAdmin ? t('admin_consent') : t('contact_consent')}{' '}
             <Link href="/terms" target="_blank" className="text-orange-600 underline">{t('terms_link')}</Link>
           </span>
         </label>
