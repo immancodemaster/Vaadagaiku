@@ -10,7 +10,7 @@ const SPLASH_MS = 1600;
 const SESSION_KEY = 'vaadagaiku_splash_seen';
 
 /**
- * App opening: full orange screen with the "வா" logo for ~1.5 s (once per visit),
+ * App opening: full orange screen with the roof + "வா" logo for ~1.5 s (once per visit),
  * then — only the very first time — ask Tamil or English.
  */
 export default function SplashGate() {
@@ -56,16 +56,13 @@ export default function SplashGate() {
       aria-modal={phase === 'language' ? true : undefined}
     >
       <div className="flex flex-col items-center splash-pop">
-        <div
-          className={`rounded-full bg-white/15 border-4 border-white/80 flex items-center justify-center transition-all duration-500 ${
-            phase === 'language' ? 'w-24 h-24' : 'w-40 h-40'
-          }`}
-        >
-          <span className={`text-white font-extrabold leading-none transition-all duration-500 ${phase === 'language' ? 'text-5xl' : 'text-8xl'}`}>
-            வா
-          </span>
-        </div>
-        <div className="text-white font-bold text-2xl mt-4 tracking-wide">வாடகைக்கு</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo-mark.svg"
+          alt="வாடகைக்கு"
+          className={`transition-all duration-500 ${phase === 'language' ? 'w-28 h-28' : 'w-48 h-48'}`}
+        />
+        <div className="text-white font-bold text-2xl mt-2 tracking-wide">வாடகைக்கு</div>
         <div className="text-orange-100 text-sm mt-1">Vaadagaiku</div>
       </div>
 

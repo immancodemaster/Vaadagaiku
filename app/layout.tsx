@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: 'Vaadagaiku – Rent Simplified',
   description: 'Find and list rental properties in Thanjavur and beyond.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [{ url: '/logo.svg', type: 'image/svg+xml' }, { url: '/favicon-48.png', sizes: '48x48', type: 'image/png' }],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export const viewport: Viewport = {
