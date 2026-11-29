@@ -115,6 +115,7 @@ export default function AddPropertyPage() {
       const batch = writeBatch(db);
       batch.set(contactRef(propertyRef.id), {
         phone: form.phone.trim(), address: form.address.trim(), ownerName: userProfile.name,
+        ...(lat !== null && lng !== null ? { lat, lng } : {}),
         consentAt: serverTimestamp(),
       });
       batch.set(propertyRef, {
@@ -123,7 +124,6 @@ export default function AddPropertyPage() {
         rent: Number(form.rent), location: form.location.trim(),
         videoUrl, views: 0, likesCount: 0, savesCount: 0,
         featured: false, available: true, verified: false,
-        ...(lat !== null && lng !== null ? { lat, lng } : {}),
         createdAt: serverTimestamp(),
       });
       await batch.commit();

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -71,8 +71,9 @@ export default function EditPropertyPage() {
         phone: contact?.phone ?? data.phone ?? '',
       });
       setExistingVideoUrl(data.videoUrl ?? '');
-      if (data.lat) setLat(data.lat);
-      if (data.lng) setLng(data.lng);
+      // GPS now lives in the private contact; old listings may still have it on the public doc.
+      const gLat = contact?.lat ?? data.lat, gLng = contact?.lng ?? data.lng;
+      if (gLat && gLng) { setLat(gLat); setLng(gLng); }
       setLoading(false);
     };
     load();
@@ -134,13 +135,16 @@ export default function EditPropertyPage() {
         rent: Number(form.rent),
         location: form.location.trim(),
         videoUrl,
-        ...(lat !== null && lng !== null ? { lat, lng } : {}),
+        // Remove any legacy public GPS; it is saved in the private contact below.
+        lat: deleteField(),
+        lng: deleteField(),
         updatedAt: serverTimestamp(),
       });
       await saveContact(id, {
         phone: form.phone.trim(),
         address: form.address.trim(),
         ownerName: userProfile?.name ?? '',
+        ...(lat !== null && lng !== null ? { lat, lng } : {}),
       });
 
       setSuccess(true);

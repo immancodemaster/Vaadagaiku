@@ -5,16 +5,16 @@ import { db } from '@/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 import { Property } from '@/types';
 import AdminMapView from '@/components/AdminMapView';
+import { withPrivateLocation } from '@/lib/contacts';
 
 export default function AdminMap() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getDocs(collection(db, 'properties')).then((snap) => {
-      const list = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() } as Property))
-        .filter((p) => p.lat && p.lng);
+    getDocs(collection(db, 'properties')).then(async (snap) => {
+      const all = await withPrivateLocation(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property)));
+      const list = all.filter((p) => p.lat && p.lng);
       setProperties(list);
       setLoading(false);
     });

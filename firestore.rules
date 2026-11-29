@@ -17,6 +17,8 @@ service cloud.firestore {
         && userDoc().data.role == 'lender';
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // A key may be removed but never added or changed (used to move legacy fields off public docs).
+    function onlyRemoved(k) { return !(k in changed()) || !(k in request.resource.data); }
     // A counter field is either untouched or moved by exactly ±1.
     function counterStep(f) {
       return !(f in changed())
@@ -47,12 +49,17 @@ service cloud.firestore {
         && request.resource.data.userId == uid()
         && request.resource.data.verified == false
         && request.resource.data.get('featured', false) == false
-        && !request.resource.data.keys().hasAny(['phone', 'address']);
+        && !request.resource.data.keys().hasAny(['phone', 'address', 'lat', 'lng'])
+        && request.resource.data.get('views', 0) == 0
+        && request.resource.data.get('likesCount', 0) == 0
+        && request.resource.data.get('savesCount', 0) == 0;
 
-      // Owner edits their listing (cannot verify/feature itself or change owner).
+      // Owner edits their listing (cannot verify/feature itself, change owner or fake counters).
       // `featured` is admin-only for now; later it becomes the paid ₹99 Boost.
+      // GPS (lat/lng) is private — it pinpoints the house — so it lives in private/contact.
       allow update: if signedIn() && resource.data.userId == uid()
-        && !changed().hasAny(['userId', 'verified', 'featured', 'phone', 'address']);
+        && !changed().hasAny(['userId', 'verified', 'featured', 'phone', 'address', 'views', 'likesCount', 'savesCount'])
+        && onlyRemoved('lat') && onlyRemoved('lng');
 
       // Anyone signed in can bump counters (views / likes / saves) by ±1.
       allow update: if signedIn()
@@ -112,11 +119,12 @@ service cloud.firestore {
     // ─── Hourly venues (hidden at launch — NEXT_PUBLIC_ENABLE_HOURLY) ──────────
     match /venues/{venueId} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.ownerId == uid();
+      allow create: if isLender() && request.resource.data.ownerId == uid();
       allow update, delete: if signedIn() && (resource.data.ownerId == uid() || isAdmin());
     }
     match /bookings/{bookingId} {
-      allow read: if signedIn();
+      // Bookings carry the tenant's name/phone: only that tenant and admins can read them.
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
       // Disabled: bookings were created from the browser after an unverified payment.
       // Rebuild with a server API before turning NEXT_PUBLIC_ENABLE_HOURLY back on.
       allow create: if false;

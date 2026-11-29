@@ -5,6 +5,7 @@ import { db } from '@/lib/firebase';
 import { collection, getDocs, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
+import { withPrivateLocation } from '@/lib/contacts';
 
 type Filter = 'all' | 'verified' | 'unverified' | 'occupied' | 'location';
 
@@ -17,7 +18,7 @@ export default function AdminProperties() {
 
   const load = async () => {
     const snap = await getDocs(collection(db, 'properties'));
-    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property));
+    const list = await withPrivateLocation(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property)));
     list.sort((a, b) => ((b.createdAt as any)?.seconds ?? 0) - ((a.createdAt as any)?.seconds ?? 0));
     setProperties(list);
     setLoading(false);
