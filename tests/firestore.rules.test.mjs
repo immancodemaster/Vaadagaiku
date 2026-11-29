@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
-import { doc, getDoc, setDoc, updateDoc, writeBatch, collection, increment, getDocs, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, writeBatch, collection, increment, getDocs, query, where, deleteField } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'vaadagaiku-test',
@@ -18,6 +18,8 @@ await env.withSecurityRulesDisabled(async (c) => {
   await setDoc(doc(db, 'users/admin1'), { name: 'A', phone: '+919000000004', role: 'admin' });
   await setDoc(doc(db, 'properties/p1'), { userId: 'lender1', title: 'House', views: 0, likesCount: 0, savesCount: 0, verified: false, available: true });
   await setDoc(doc(db, 'properties/p1/private/contact'), { phone: '9000000001', address: 'Main St' });
+  await setDoc(doc(db, 'properties/pgps'), { userId: 'lender1', title: 'Old', verified: false, lat: 10.78, lng: 79.13 });
+  await setDoc(doc(db, 'bookings/bk1'), { userId: 'tenant1', venueId: 'v1', userName: 'T' });
   await setDoc(doc(db, 'unlocks/tenant1_p1'), { userId: 'tenant1', propertyId: 'p1' });
   await setDoc(doc(db, 'passes/pass_x'), { userId: 'tenant1', contactsUsed: 0, contactsLimit: 5 });
   await setDoc(doc(db, 'payments/pass_x'), { userId: 'tenant1', status: 'completed' });
@@ -61,6 +63,11 @@ const b = writeBatch(L);
 b.set(doc(L, 'properties/p2'), { userId: 'lender1', title: 'Shop', verified: false, views: 0 });
 b.set(doc(L, 'properties/p2/private/contact'), { phone: '9', address: 'x' });
 await t('lender creates listing + contact in one batch', assertSucceeds(b.commit()));
+await t('lender cannot put GPS on public doc', assertFails(setDoc(doc(L, 'properties/p6'), { userId: 'lender1', verified: false, lat: 10.78, lng: 79.13 })));
+await t('lender cannot create with fake views', assertFails(setDoc(doc(L, 'properties/p5'), { userId: 'lender1', verified: false, views: 500 })));
+await t('lender cannot add GPS to public doc later', assertFails(updateDoc(doc(L, 'properties/p1'), { lat: 10.78, lng: 79.13 })));
+await t('lender cannot inflate own views', assertFails(updateDoc(doc(L, 'properties/p1'), { title: 'x', views: 9999 })));
+await t('lender can remove legacy GPS', assertSucceeds(updateDoc(doc(L, 'properties/pgps'), { lat: deleteField(), lng: deleteField() })));
 await t('lender cannot self-verify', assertFails(updateDoc(doc(L, 'properties/p1'), { verified: true })));
 await t('lender cannot self-feature', assertFails(updateDoc(doc(L, 'properties/p1'), { featured: true })));
 await t('lender cannot create a featured listing', assertFails(setDoc(doc(L, 'properties/p7'), { userId: 'lender1', verified: false, featured: true })));
@@ -80,6 +87,9 @@ await t('tenant cannot turn off payments', assertFails(setDoc(doc(T1, 'settings/
 await t('admin can change settings', assertSucceeds(setDoc(doc(A, 'settings/app'), { tenantPassRequired: false })));
 
 console.log('Hourly (disabled)');
+await t('tenant reads own booking', assertSucceeds(getDoc(doc(T1, 'bookings/bk1'))));
+await t('other tenant cannot read booking', assertFails(getDoc(doc(T2, 'bookings/bk1'))));
+await t('tenant cannot create a venue', assertFails(setDoc(doc(T1, 'venues/v9'), { ownerId: 'tenant1' })));
 await t('tenant cannot create a booking', assertFails(setDoc(doc(T1, 'bookings/b1'), { userId: 'tenant1', venueId: 'v1', amount: 0 })));
 
 console.log(`\n${pass} passed, ${fail} failed`);

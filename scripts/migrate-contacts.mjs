@@ -1,4 +1,4 @@
-// One-time migration: move phone/address off public property docs into
+// One-time migration: move phone/address/GPS (lat, lng) off public property docs into
 // properties/{id}/private/contact, and copy old ₹50 per-contact payments into
 // unlocks/{uid}_{propertyId} so earlier buyers keep access.
 //
@@ -17,16 +17,22 @@ let unlocks = 0;
 
 const props = await db.collection('properties').get();
 for (const d of props.docs) {
-  const { phone, address, lenderName } = d.data();
-  if (phone === undefined && address === undefined) continue;
+  const { phone, address, lenderName, lat, lng } = d.data();
+  if (phone === undefined && address === undefined && lat === undefined && lng === undefined) continue;
   console.log(`property ${d.id}: move contact (${phone ?? '-'})`);
   moved++;
   if (!APPLY) continue;
   const batch = db.batch();
   batch.set(d.ref.collection('private').doc('contact'), {
-    phone: phone ?? '', address: address ?? '', ownerName: lenderName ?? '',
+    ...(phone !== undefined ? { phone } : {}),
+    ...(address !== undefined ? { address } : {}),
+    ...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
+    ...(lenderName ? { ownerName: lenderName } : {}),
   }, { merge: true });
-  batch.update(d.ref, { phone: FieldValue.delete(), address: FieldValue.delete() });
+  batch.update(d.ref, {
+    phone: FieldValue.delete(), address: FieldValue.delete(),
+    lat: FieldValue.delete(), lng: FieldValue.delete(),
+  });
   await batch.commit();
 }
 

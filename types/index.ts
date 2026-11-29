@@ -48,6 +48,9 @@ export interface PropertyContact {
   phone: string;
   address: string;
   ownerName?: string;
+  /** Exact GPS of the property (private: it reveals the house). */
+  lat?: number;
+  lng?: number;
   /** When the owner agreed to share this contact with pass holders. */
   consentAt?: FsTime;
 }
