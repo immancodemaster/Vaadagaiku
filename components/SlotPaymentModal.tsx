@@ -8,6 +8,11 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Venue } from '@/types';
 import LoadingSpinner from './LoadingSpinner';
 import { X } from 'lucide-react';
+import { RazorpayOptions } from '@/types';
+
+declare global {
+  interface Window { Razorpay: new (options: RazorpayOptions) => { open: () => void }; }
+}
 
 interface Props {
   venue: Venue;

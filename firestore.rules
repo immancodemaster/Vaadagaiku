@@ -2,173 +2,122 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ============================================
-    // UTILITY FUNCTIONS
-    // ============================================
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(uid())); }
     function isAdmin() {
-      return isSignedIn() &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(uid()))
+        && userDoc().data.role == 'admin';
+    }
+    function isLender() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(uid()))
+        && userDoc().data.role == 'lender';
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // A counter field is either untouched or moved by exactly ±1.
+    function counterStep(f) {
+      return !(f in changed())
+        || (request.resource.data[f] is int
+            && request.resource.data[f] - resource.data.get(f, 0) <= 1
+            && request.resource.data[f] - resource.data.get(f, 0) >= -1);
     }
 
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    // ============================================
-    // USERS COLLECTION
-    // ============================================
+    // ─── Users ────────────────────────────────────────────────────────────────
+    // Role can only be tenant/lender at sign-up and can never be changed by the user.
+    // Admins are created by hand in the Firebase console.
     match /users/{userId} {
-      // Users can read their own profile
-      allow read: if isOwner(userId);
-
-      // Admins can read all users
-      allow read: if isAdmin();
-
-      // Users can update their own profile
-      allow update: if isOwner(userId);
-
-      // Users can create their own account
-      allow create: if isOwner(userId);
-
-      // No deletion (soft delete only)
+      allow read: if signedIn() && (uid() == userId || isAdmin());
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'role', 'createdAt'])
+        && request.resource.data.role in ['tenant', 'lender']
+        && request.resource.data.phone == request.auth.token.phone_number;
+      allow update: if signedIn() && uid() == userId && changed().hasOnly(['name']);
+      allow update: if isAdmin() && !changed().hasAny(['role']);
       allow delete: if false;
     }
 
-    // ============================================
-    // PROPERTIES COLLECTION
-    // ============================================
+    // ─── Properties (public listing — NO phone/address here) ──────────────────
     match /properties/{propertyId} {
-      // Anyone logged in can read properties
-      allow read: if isSignedIn();
+      allow read: if true;
 
-      // Anyone can read publicly (for marketplace)
-      allow read: if !isSignedIn();
+      allow create: if isLender()
+        && request.resource.data.userId == uid()
+        && request.resource.data.verified == false
+        && request.resource.data.get('featured', false) == false
+        && !request.resource.data.keys().hasAny(['phone', 'address']);
 
-      // Only property owner can create
-      allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid;
+      // Owner edits their listing (cannot verify/feature itself or change owner).
+      // `featured` is admin-only for now; later it becomes the paid ₹99 Boost.
+      allow update: if signedIn() && resource.data.userId == uid()
+        && !changed().hasAny(['userId', 'verified', 'featured', 'phone', 'address']);
 
-      // Only owner can update their property
-      allow update: if isOwner(resource.data.userId)
-        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['savesCount'])
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount'])
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['featured'])
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available']));
+      // Anyone signed in can bump counters (views / likes / saves) by ±1.
+      allow update: if signedIn()
+        && changed().hasOnly(['views', 'likesCount', 'savesCount'])
+        && counterStep('views') && counterStep('likesCount') && counterStep('savesCount');
 
-      // Admins can verify properties
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'verifiedAt', 'verifiedBy']);
-
-      // Only owner can delete
-      allow delete: if isOwner(resource.data.userId);
-    }
-
-    // ============================================
-    // PAYMENTS COLLECTION (CRITICAL SECURITY)
-    // ============================================
-    match /payments/{paymentId} {
-      // Users can only read their own payments
-      allow read: if isOwner(resource.data.userId);
-
-      // Admins can read all payments
-      allow read: if isAdmin();
-
-      // 🔒 CRITICAL: Block all client-side writes
-      // Only backend API (with verification) can write via admin SDK
-      allow write: if false;
-
-      // Note: Backend uses admin SDK with HMAC signature verification
-    }
-
-    // ============================================
-    // UNLOCKS COLLECTION (VERIFIED UNLOCKS)
-    // ============================================
-    match /unlocks/{unlockId} {
-      // Users can read their own unlocks
-      allow read: if isOwner(resource.data.userId);
-
-      // Admins can read all unlocks
-      allow read: if isAdmin();
-
-      // 🔒 CRITICAL: Only backend can write
-      allow write: if false;
-    }
-
-    // ============================================
-    // SAVES COLLECTION (WISHLIST)
-    // ============================================
-    match /saves/{saveId} {
-      // Users can read their own saves
-      allow read: if isOwner(resource.data.userId);
-
-      // Users can create saves
-      allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid;
-
-      // Users can delete their saves
-      allow delete: if isOwner(resource.data.userId);
-
-      // No updates
-      allow update: if false;
-    }
-
-    // ============================================
-    // LIKES COLLECTION (FAVORITES)
-    // ============================================
-    match /likes/{likeId} {
-      // Users can read their own likes
-      allow read: if isOwner(resource.data.userId);
-
-      // Users can create likes
-      allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid;
-
-      // Users can delete likes
-      allow delete: if isOwner(resource.data.userId);
-
-      // No updates
-      allow update: if false;
-    }
-
-    // ============================================
-    // VENUES COLLECTION (Slot system)
-    // ============================================
-    match /venues/{venueId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn()
-        && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isOwner(resource.data.ownerId) || isAdmin();
-      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
-    }
-
-    // ============================================
-    // BOOKINGS COLLECTION (Slot reservations)
-    // ============================================
-    match /bookings/{bookingId} {
-      // Anyone can read bookings (for calendar/availability)
-      allow read: if isSignedIn();
-
-      // Users can create their own bookings
-      allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid;
-
-      // Only admin can update (mark settled, etc.)
       allow update: if isAdmin();
+      allow delete: if signedIn() && (resource.data.userId == uid() || isAdmin());
 
-      // No deletion
+      // Private owner contact: owner, admin, or a tenant who unlocked it (unlock is written by the server).
+      match /private/{docId} {
+        function parent() { return get(/databases/$(database)/documents/properties/$(propertyId)); }
+        allow read: if signedIn() && (
+          parent().data.userId == uid()
+          || isAdmin()
+          || exists(/databases/$(database)/documents/unlocks/$(uid() + '_' + propertyId))
+        );
+        allow create: if signedIn() && docId == 'contact'
+          && getAfter(/databases/$(database)/documents/properties/$(propertyId)).data.userId == uid();
+        allow update, delete: if signedIn() && (parent().data.userId == uid() || isAdmin());
+      }
+    }
+
+    // ─── Payments / passes / unlocks: written ONLY by the server (Admin SDK) ──
+    match /payments/{paymentId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
+      allow update: if isAdmin() && changed().hasOnly(['happy']);
+      allow create, delete: if false;
+    }
+    match /passes/{passId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
+      allow write: if false;
+    }
+    match /unlocks/{unlockId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
+      allow write: if false;
+    }
+
+    // ─── Saves / likes ────────────────────────────────────────────────────────
+    match /saves/{saveId} {
+      allow read, delete: if signedIn() && resource.data.userId == uid();
+      allow create: if signedIn() && request.resource.data.userId == uid();
+      allow update: if false;
+    }
+    match /likes/{likeId} {
+      allow read, delete: if signedIn() && resource.data.userId == uid();
+      allow create: if signedIn() && request.resource.data.userId == uid();
+      allow update: if false;
+    }
+
+    // ─── Hourly venues (hidden at launch — NEXT_PUBLIC_ENABLE_HOURLY) ──────────
+    match /venues/{venueId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerId == uid();
+      allow update, delete: if signedIn() && (resource.data.ownerId == uid() || isAdmin());
+    }
+    match /bookings/{bookingId} {
+      allow read: if signedIn();
+      // Disabled: bookings were created from the browser after an unverified payment.
+      // Rebuild with a server API before turning NEXT_PUBLIC_ENABLE_HOURLY back on.
+      allow create: if false;
+      allow update: if isAdmin();
       allow delete: if false;
     }
 
-    // ============================================
-    // DEFAULT DENY - SECURITY FIRST
-    // ============================================
-    // Anything not explicitly allowed is denied
     match /{document=**} {
       allow read, write: if false;
     }

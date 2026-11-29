@@ -14,10 +14,15 @@ import {
 } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
+import { getContact, contactRef } from '@/lib/contacts';
+import { HOURLY_ENABLED } from '@/lib/features';
 import Navbar from '@/components/Navbar';
 import PropertyCard from '@/components/PropertyCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { Plus, Trash2, Star, StarOff, Home, Pencil } from 'lucide-react';
+import { Plus, Trash2, Star, Home, Pencil } from 'lucide-react';
+
+const byNewest = (a: Property, b: Property) =>
+  ((b.createdAt as any)?.seconds ?? 0) - ((a.createdAt as any)?.seconds ?? 0);
 
 export default function LenderPage() {
   const { firebaseUser, userProfile, loading: authLoading } = useAuth();
@@ -39,7 +44,12 @@ export default function LenderPage() {
     );
     const unsub = onSnapshot(q,
       (snap) => {
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property));
+        const base = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property));
+        // Owner can read their own private contact; merge it in for display.
+        Promise.all(base.map(async (p) => ({ ...p, ...(await getContact(p.id)) }))).then((withContact) => {
+          setProperties(withContact.sort(byNewest));
+        });
+        const list = base;
         list.sort((a, b) => {
           const at = (a.createdAt as any)?.seconds ?? 0;
           const bt = (b.createdAt as any)?.seconds ?? 0;
@@ -56,12 +66,9 @@ export default function LenderPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this property?')) return;
     setDeletingId(id);
+    await deleteDoc(contactRef(id)).catch(() => {});
     await deleteDoc(doc(db, 'properties', id));
     setDeletingId(null);
-  };
-
-  const toggleFeatured = async (id: string, current: boolean) => {
-    await updateDoc(doc(db, 'properties', id), { featured: !current });
   };
 
   const toggleAvailable = async (id: string, current: boolean) => {
@@ -81,6 +88,7 @@ export default function LenderPage() {
       <Navbar showAdd onAdd={() => router.push('/lender/add-property')} />
 
       {/* Houses / Turfs toggle */}
+      {HOURLY_ENABLED && (
       <div className="px-4 pt-3 pb-1">
         <div className="flex bg-orange-50 border border-orange-100 p-1 rounded-2xl">
           <button
@@ -96,6 +104,7 @@ export default function LenderPage() {
           </button>
         </div>
       </div>
+      )}
 
       <div className="px-4 pt-4 pb-20">
         <h1 className="section-title mb-1">My Listings</h1>
@@ -135,17 +144,12 @@ export default function LenderPage() {
                 >
                   {p.available ? '✅ Available' : '🏠 Occupied'}
                 </button>
-                <button
-                  onClick={() => toggleFeatured(p.id, p.featured)}
-                  className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                    p.featured
-                      ? 'bg-yellow-50 text-yellow-700 border-yellow-200'
-                      : 'bg-gray-100 text-gray-500 border-gray-200'
-                  }`}
-                >
-                  {p.featured ? <Star size={12} fill="currentColor" /> : <StarOff size={12} />}
-                  {p.featured ? 'Featured' : 'Feature'}
-                </button>
+                {/* Featured is set by Vaadagaiku admins (later: paid Boost). */}
+                {p.featured && (
+                  <span className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border bg-yellow-50 text-yellow-700 border-yellow-200">
+                    <Star size={12} fill="currentColor" /> Featured
+                  </span>
+                )}
                 <button
                   onClick={() => handleDelete(p.id)}
                   disabled={deletingId === p.id}

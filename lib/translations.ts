@@ -207,6 +207,25 @@ const T = {
     nav_deals: 'Deals',
     nav_bookings: 'Bookings',
     nav_map: 'Map',
+
+    // Tenant Pass
+    pass_name: 'Tenant Pass',
+    pass_owner_contacts: 'owner contacts',
+    pass_days: 'days',
+    pass_benefit: 'See phone number & full address of verified owners. Already-unlocked homes stay open.',
+    pass_buy: 'Buy Pass',
+    pass_active: 'Pass active',
+    pass_contacts_left: 'contacts left',
+    pass_valid_till: 'valid till',
+    pass_use_one: 'Use 1 contact & Unlock',
+    pass_none: 'Your pass has expired or is used up. Buy a new pass.',
+    pay_gateway_load_failed: 'Payment gateway failed to load. Check your connection.',
+    pay_failed: 'Payment failed. Try again.',
+    pay_pending: 'Payment is still processing. If money was deducted, your pass will activate in a few minutes.',
+    pay_success: 'Payment successful — your Tenant Pass is active!',
+    contact_consent: 'I own this property (or am authorised to rent it) and agree that my phone number and address can be shown to tenants with a Tenant Pass.',
+    contact_consent_required: 'Please tick the consent box to publish.',
+    terms_link: 'Terms',
   },
 
   ta: {
@@ -415,6 +434,25 @@ const T = {
     nav_deals: 'டீல்கள்',
     nav_bookings: 'பதிவுகள்',
     nav_map: 'வரைபடம்',
+
+    // Tenant Pass
+    pass_name: 'டெனன்ட் பாஸ்',
+    pass_owner_contacts: 'உரிமையாளர் தொடர்புகள்',
+    pass_days: 'நாட்கள்',
+    pass_benefit: 'சரிபார்க்கப்பட்ட உரிமையாளர்களின் போன் எண் & முழு முகவரி பார்க்கலாம். ஏற்கனவே திறந்த வீடுகள் திறந்தே இருக்கும்.',
+    pass_buy: 'பாஸ் வாங்கு',
+    pass_active: 'பாஸ் செயலில் உள்ளது',
+    pass_contacts_left: 'தொடர்புகள் மீதம்',
+    pass_valid_till: 'செல்லுபடி',
+    pass_use_one: '1 தொடர்பு பயன்படுத்தி திற',
+    pass_none: 'உங்கள் பாஸ் காலாவதியானது அல்லது முடிந்தது. புதிய பாஸ் வாங்கவும்.',
+    pay_gateway_load_failed: 'பேமெண்ட் ஏற்றப்படவில்லை. இணைய இணைப்பை சரிபார்க்கவும்.',
+    pay_failed: 'பணம் செலுத்துதல் தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.',
+    pay_pending: 'பேமெண்ட் இன்னும் செயலாக்கத்தில் உள்ளது. பணம் கழிக்கப்பட்டிருந்தால், சில நிமிடங்களில் பாஸ் செயல்படும்.',
+    pay_success: 'பணம் செலுத்தப்பட்டது — உங்கள் டெனன்ட் பாஸ் செயலில் உள்ளது!',
+    contact_consent: 'இந்த சொத்து என்னுடையது (அல்லது வாடகைக்கு விட எனக்கு அனுமதி உள்ளது). டெனன்ட் பாஸ் உள்ள வாடகைதாரர்களுக்கு என் போன் எண் மற்றும் முகவரியைக் காட்ட ஒப்புக்கொள்கிறேன்.',
+    contact_consent_required: 'வெளியிட ஒப்புதல் பெட்டியை டிக் செய்யவும்.',
+    terms_link: 'விதிமுறைகள்',
   },
 } as const;
 

@@ -1,51 +1,33 @@
-import { NextResponse } from 'next/server';
-import { db } from '@/lib/firebase';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { verifyCashfreeSignature } from '@/lib/payments';
+import { verifyWebhookSignature } from '@/lib/server/cashfree';
+import { activatePassIfPaid } from '@/lib/server/pass';
 
-export async function POST(request: Request) {
+export const dynamic = 'force-dynamic';
+
+/**
+ * Cashfree payment webhook (set in Cashfree dashboard → Developers → Webhooks).
+ * Backup path: if the tenant closes the app right after paying, the pass still activates.
+ * We only use the webhook as a trigger — activatePassIfPaid re-checks the order with Cashfree.
+ */
+export async function POST(req: Request) {
+  const rawBody = await req.text();
+  const signature = req.headers.get('x-webhook-signature') ?? '';
+  const timestamp = req.headers.get('x-webhook-timestamp') ?? '';
+
+  if (!verifyWebhookSignature(rawBody, timestamp, signature)) {
+    console.warn('[webhook] invalid Cashfree signature');
+    return Response.json({ success: false }, { status: 401 });
+  }
+
   try {
-    const body = await request.json();
-
-    const {
-      order_id: orderId,
-      order_status: orderStatus,
-      transaction_id: transactionId,
-      signature,
-      cf_payment_id: cfPaymentId,
-    } = body;
-
-    // Verify signature
-    if (!verifyCashfreeSignature(orderId, transactionId, signature)) {
-      console.warn('Invalid Cashfree webhook signature');
-      return NextResponse.json({ success: false }, { status: 400 });
+    const body = JSON.parse(rawBody);
+    const orderId: string | undefined = body?.data?.order?.order_id;
+    if (body?.type === 'PAYMENT_SUCCESS_WEBHOOK' && orderId?.startsWith('pass_')) {
+      await activatePassIfPaid(orderId);
     }
-
-    if (orderStatus === 'PAID' || orderStatus === 'ACTIVE') {
-      // Extract propertyId and userId from orderId (format: order_PROPID_TIMESTAMP)
-      const parts = orderId.split('_');
-      const propertyId = parts[1];
-      const userId = body.customer_id; // Cashfree includes customer_id
-
-      // Store payment record in Firestore
-      await setDoc(doc(db, 'payments', `${userId}_${propertyId}`), {
-        userId,
-        propertyId,
-        amount: body.order_amount,
-        cashfreeOrderId: orderId,
-        cashfreeTransactionId: transactionId,
-        cashfreePaymentId: cfPaymentId,
-        gateway: 'cashfree',
-        status: 'completed',
-        createdAt: serverTimestamp(),
-      });
-
-      console.log(`Payment verified: ${orderId}`);
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('Cashfree webhook error:', error);
-    return NextResponse.json({ success: false }, { status: 500 });
+    return Response.json({ success: true });
+  } catch (err) {
+    console.error('[webhook] processing failed', err);
+    // 500 makes Cashfree retry later.
+    return Response.json({ success: false }, { status: 500 });
   }
 }

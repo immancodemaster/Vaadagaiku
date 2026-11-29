@@ -6,20 +6,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project vaadagaiku-test \"node tests/firestore.rules.test.mjs\"",
+    "migrate:contacts": "node scripts/migrate-contacts.mjs"
   },
   "dependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "axios": "^1.6.0",
     "firebase": "^10.12.0",
+    "firebase-admin": "^12.7.0",
     "lucide-react": "^0.400.0",
     "next": "14.2.5",
+    "razorpay": "^2.9.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "razorpay": "^2.9.2"
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@tailwindcss/forms": "^0.5.7",
     "@types/node": "^20",
     "@types/react": "^18",

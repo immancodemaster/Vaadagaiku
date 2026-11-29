@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+import { LegalFooter } from '@/components/LegalPage';
+
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
@@ -80,7 +83,7 @@ export default function LoginPage() {
       resetRecaptcha();
       const code: string = err?.code ?? '';
       if (code.includes('too-many-requests'))   setError('Too many attempts. Wait a few minutes.');
-      else if (code.includes('quota-exceeded')) setError('Daily SMS limit reached. Use test number +91 9999999999 / 123456.');
+      else if (code.includes('quota-exceeded')) setError('Too many OTP requests today. Please try again later.');
       else if (code.includes('operation-not-allowed')) setError('Phone auth not enabled in Firebase. Enable it in Firebase Console → Authentication → Sign-in method → Phone → Save.');
       else setError(`Error: ${code || err?.message}`);
     } finally {
@@ -292,9 +295,12 @@ export default function LoginPage() {
           </div>
         )}
 
-        <p className="text-center text-gray-400 text-xs mt-6 px-4 pb-8">
-          By continuing, you agree to our Terms of Service and Privacy Policy
+        <p className="text-center text-gray-400 text-xs mt-6 px-4 pb-3">
+          By continuing, you agree to our{' '}
+          <Link href="/terms" className="underline hover:text-orange-500">Terms of Service</Link> and{' '}
+          <Link href="/privacy" className="underline hover:text-orange-500">Privacy Policy</Link>
         </p>
+        <div className="pb-8"><LegalFooter /></div>
       </div>
 
       <div id="recaptcha-container" />

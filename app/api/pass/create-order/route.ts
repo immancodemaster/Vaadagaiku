@@ -1,0 +1,45 @@
+import { db, admin } from '@/lib/firebase-admin';
+import { requireUser, errorResponse, HttpError } from '@/lib/server/auth';
+import { createOrder } from '@/lib/server/cashfree';
+import { PASS_CONTACTS, PASS_DAYS, PASS_PRICE_INR } from '@/lib/pass-config';
+
+export const dynamic = 'force-dynamic';
+
+/** POST /api/pass/create-order — starts a ₹50 Tenant Pass payment for the signed-in tenant. */
+export async function POST(req: Request) {
+  try {
+    const { uid, phone } = await requireUser(req);
+
+    const userSnap = await db.collection('users').doc(uid).get();
+    if (!userSnap.exists || userSnap.data()?.role !== 'tenant') {
+      throw new HttpError(403, 'Only tenants can buy a pass');
+    }
+    const customerPhone = (phone || userSnap.data()?.phone || '').replace(/^\+91/, '').replace(/\D/g, '');
+    if (customerPhone.length !== 10) throw new HttpError(400, 'A valid mobile number is required');
+
+    // Price comes from the server, never from the request body.
+    const orderId = `pass_${uid.slice(0, 10)}_${Date.now()}`;
+    const order = await createOrder({
+      orderId,
+      amount: PASS_PRICE_INR,
+      customerId: uid,
+      customerPhone,
+      note: `Vaadagaiku Tenant Pass: ${PASS_CONTACTS} owner contacts for ${PASS_DAYS} days`,
+    });
+
+    await db.collection('payments').doc(orderId).set({
+      userId: uid,
+      orderId,
+      amount: PASS_PRICE_INR,
+      currency: 'INR',
+      gateway: 'cashfree',
+      product: 'tenant_pass',
+      status: 'pending',
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    return Response.json({ success: true, orderId, paymentSessionId: order.payment_session_id });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}
