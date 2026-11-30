@@ -23,6 +23,12 @@ export async function POST(req: Request) {
     const customerPhone = (phone || userSnap.data()?.phone || '').replace(/^\+91/, '').replace(/\D/g, '');
     if (customerPhone.length !== 10) throw new HttpError(400, 'A valid mobile number is required');
 
+    // Rate limit: at most 5 payment attempts per tenant per hour (filtered in memory: no extra index needed).
+    const hourAgo = Date.now() - 60 * 60 * 1000;
+    const mine = await db.collection('payments').where('userId', '==', uid).get();
+    const recent = mine.docs.filter((d) => (d.data().createdAt?.toMillis?.() ?? 0) > hourAgo).length;
+    if (recent >= 5) throw new HttpError(429, 'Too many payment attempts. Try again in an hour.');
+
     // Price comes from the server, never from the request body.
     const orderId = `pass_${uid.slice(0, 10)}_${Date.now()}`;
     const order = await createOrder({
