@@ -15,6 +15,8 @@ import { ArrowLeft, Video, Upload, X, CheckCircle, Home, Building2 } from 'lucid
 import { PropertyType } from '@/types';
 import { compressVideo } from '@/lib/compressVideo';
 import OwnerHelpCard from '@/components/OwnerHelpCard';
+import AreaPicker from '@/components/AreaPicker';
+import { parseLocation } from '@/lib/areas';
 
 export default function AddPropertyPage() {
   const { firebaseUser, userProfile } = useAuth();
@@ -90,6 +92,7 @@ export default function AddPropertyPage() {
     if (!form.title.trim()) return t('property_title');
     if (!form.rent || Number(form.rent) <= 0) return t('monthly_rent');
     if (!form.location.trim()) return t('location_area');
+    if (!parseLocation(form.location).town) return t('choose_town');
     if (!form.address.trim()) return t('full_address');
     if (!form.phone.trim() || form.phone.length < 10) return t('valid_phone');
     if (!consent) return t('contact_consent_required');
@@ -268,8 +271,7 @@ export default function AddPropertyPage() {
           </div>
           <div>
             <label className="label">{t('location_area')}</label>
-            <input type="text" placeholder={t('location_placeholder')}
-              value={form.location} onChange={(e) => update('location', e.target.value)} className="input-field" />
+            <AreaPicker value={form.location} onChange={(v) => update('location', v)} />
           </div>
           <div>
             <label className="label">{t('full_address')} <span className="text-gray-400 text-xs font-normal">{t('full_address_hint')}</span></label>

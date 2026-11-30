@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import AreaPicker from '@/components/AreaPicker';
 import { useRouter, useParams } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
@@ -298,7 +299,7 @@ export default function EditPropertyPage() {
           </div>
           <div>
             <label className="label">Location / Area *</label>
-            <input type="text" value={form.location} onChange={(e) => update('location', e.target.value)} className="input-field" />
+            <AreaPicker value={form.location} onChange={(v) => update('location', v)} />
           </div>
           <div>
             <label className="label">Full Address * <span className="text-gray-400 text-xs font-normal">(shown after unlock)</span></label>
