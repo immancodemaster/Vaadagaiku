@@ -36,6 +36,9 @@ export async function POST(req: Request) {
         tx.get(db.collection('settings').doc('app')),
       ]);
       if (!property.exists) throw new HttpError(404, 'Property not found');
+      if (!existing.exists && property.data()?.available === false) {
+        throw new HttpError(410, 'This property is no longer available');
+      }
       if (!contact.exists) throw new HttpError(404, 'Owner has not added contact details yet');
 
       const c = contact.data()!;

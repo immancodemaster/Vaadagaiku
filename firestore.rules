@@ -17,6 +17,21 @@ service cloud.firestore {
         && userDoc().data.role == 'lender';
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // Fields a listing may contain (mass-assignment allowlist). lat/lng/phone/address are legacy-only.
+    function listingFields() {
+      return ['userId', 'lenderName', 'propertyType', 'assisted', 'title', 'description', 'rent', 'location',
+              'videoUrl', 'views', 'likesCount', 'savesCount', 'featured', 'available', 'verified',
+              'createdAt', 'updatedAt'];
+    }
+    // Basic shape checks for the owner-editable fields.
+    function validListing(d) {
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && d.get('description', '') is string && d.get('description', '').size() <= 3000
+        && d.rent is number && d.rent > 0 && d.rent <= 10000000
+        && d.location is string && d.location.size() <= 200
+        && d.propertyType in ['residential', 'commercial']
+        && d.get('videoUrl', '') is string && d.get('videoUrl', '').size() <= 2000;
+    }
     // A key may be removed but never added or changed (used to move legacy fields off public docs).
     function onlyRemoved(k) { return !(k in changed()) || !(k in request.resource.data); }
     // A counter field is either untouched or moved by exactly ±1.
@@ -48,9 +63,11 @@ service cloud.firestore {
       // Lenders list their own property; admins can post an "assisted" listing for an owner (we visit and list it).
       allow create: if (isLender() || isAdmin())
         && request.resource.data.userId == uid()
+        && request.resource.data.keys().hasOnly(listingFields())
+        && validListing(request.resource.data)
+        && (!('assisted' in request.resource.data) || isAdmin())
         && request.resource.data.verified == false
         && request.resource.data.get('featured', false) == false
-        && !request.resource.data.keys().hasAny(['phone', 'address', 'lat', 'lng'])
         && request.resource.data.get('views', 0) == 0
         && request.resource.data.get('likesCount', 0) == 0
         && request.resource.data.get('savesCount', 0) == 0;
@@ -59,8 +76,10 @@ service cloud.firestore {
       // `featured` is admin-only for now; later it becomes the paid ₹99 Boost.
       // GPS (lat/lng) is private — it pinpoints the house — so it lives in private/contact.
       allow update: if signedIn() && resource.data.userId == uid()
-        && !changed().hasAny(['userId', 'verified', 'featured', 'phone', 'address', 'views', 'likesCount', 'savesCount'])
-        && onlyRemoved('lat') && onlyRemoved('lng');
+        && changed().hasOnly(['propertyType', 'title', 'description', 'rent', 'location', 'videoUrl',
+                              'available', 'updatedAt', 'lat', 'lng'])
+        && onlyRemoved('lat') && onlyRemoved('lng')
+        && validListing(request.resource.data);
 
       // Anyone signed in can bump counters (views / likes / saves) by ±1.
       allow update: if signedIn()

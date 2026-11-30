@@ -16,9 +16,9 @@ await env.withSecurityRulesDisabled(async (c) => {
   await setDoc(doc(db, 'users/tenant1'), { name: 'T', phone: '+919000000002', role: 'tenant' });
   await setDoc(doc(db, 'users/tenant2'), { name: 'T2', phone: '+919000000003', role: 'tenant' });
   await setDoc(doc(db, 'users/admin1'), { name: 'A', phone: '+919000000004', role: 'admin' });
-  await setDoc(doc(db, 'properties/p1'), { userId: 'lender1', title: 'House', views: 0, likesCount: 0, savesCount: 0, verified: false, available: true });
+  await setDoc(doc(db, 'properties/p1'), { userId: 'lender1', title: 'House', rent: 5000, location: 'Thanjavur', propertyType: 'residential', views: 0, likesCount: 0, savesCount: 0, verified: false, available: true });
   await setDoc(doc(db, 'properties/p1/private/contact'), { phone: '9000000001', address: 'Main St' });
-  await setDoc(doc(db, 'properties/pgps'), { userId: 'lender1', title: 'Old', verified: false, lat: 10.78, lng: 79.13 });
+  await setDoc(doc(db, 'properties/pgps'), { userId: 'lender1', title: 'Old', rent: 5000, location: 'Thanjavur', propertyType: 'residential', verified: false, lat: 10.78, lng: 79.13 });
   await setDoc(doc(db, 'bookings/bk1'), { userId: 'tenant1', venueId: 'v1', userName: 'T' });
   await setDoc(doc(db, 'unlocks/tenant1_p1'), { userId: 'tenant1', propertyId: 'p1' });
   await setDoc(doc(db, 'passes/pass_x'), { userId: 'tenant1', contactsUsed: 0, contactsLimit: 5 });
@@ -69,10 +69,14 @@ await t('lender cannot add GPS to public doc later', assertFails(updateDoc(doc(L
 await t('lender cannot inflate own views', assertFails(updateDoc(doc(L, 'properties/p1'), { title: 'x', views: 9999 })));
 await t('lender can remove legacy GPS', assertSucceeds(updateDoc(doc(L, 'properties/pgps'), { lat: deleteField(), lng: deleteField() })));
 const ab = writeBatch(A);
-ab.set(doc(A, 'properties/pa'), { userId: 'admin1', title: 'Assisted', verified: false, views: 0, assisted: true });
+ab.set(doc(A, 'properties/pa'), { userId: 'admin1', title: 'Assisted', rent: 5000, location: 'Thanjavur', propertyType: 'residential', verified: false, views: 0, assisted: true });
 ab.set(doc(A, 'properties/pa/private/contact'), { phone: '9', address: 'x', ownerName: 'Paati' });
 await t('admin creates assisted listing + contact', assertSucceeds(ab.commit()));
 await t('admin cannot create a listing for someone else', assertFails(setDoc(doc(A, 'properties/pb'), { userId: 'lender1', verified: false })));
+await t('lender creates a valid listing', assertSucceeds(setDoc(doc(L, 'properties/p7'), { userId: 'lender1', title: 'New', rent: 5000, location: 'Thanjavur', propertyType: 'residential', verified: false, featured: false, available: true, views: 0, likesCount: 0, savesCount: 0 })));
+await t('lender cannot add unknown fields', assertFails(setDoc(doc(L, 'properties/p8'), { userId: 'lender1', title: 'New', rent: 5000, location: 'Thanjavur', propertyType: 'residential', verified: false, hack: true })));
+await t('lender cannot mark own listing assisted', assertFails(setDoc(doc(L, 'properties/p9'), { userId: 'lender1', title: 'New', rent: 5000, location: 'Thanjavur', propertyType: 'residential', verified: false, assisted: true })));
+await t('lender cannot set negative rent', assertFails(updateDoc(doc(L, 'properties/p1'), { rent: -1 })));
 await t('lender cannot self-verify', assertFails(updateDoc(doc(L, 'properties/p1'), { verified: true })));
 await t('lender cannot self-feature', assertFails(updateDoc(doc(L, 'properties/p1'), { featured: true })));
 await t('lender cannot create a featured listing', assertFails(setDoc(doc(L, 'properties/p7'), { userId: 'lender1', verified: false, featured: true })));
