@@ -2,7 +2,11 @@
 
 import { useRef, useState } from 'react';
 import { Property } from '@/types';
-import { MapPin, Phone, X, Star, Eye, Copy, Check, Home, Building2, Lock } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { MapPin, X, Star, Eye, Home, Building2, Lock } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import ContactActions from './ContactActions';
 import PaymentModal from './PaymentModal';
 
 interface Props {
@@ -23,7 +27,10 @@ const TYPE_CONFIG = {
 export default function PropertyDetailModal({ property, unlockedPhone, unlockedAddress, isLiked, isSaved, onClose, onUnlock }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showPayModal, setShowPayModal] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { firebaseUser } = useAuth();
+  const { t } = useLanguage();
+  const router = useRouter();
+  const handleContact = () => (firebaseUser ? setShowPayModal(true) : router.push('/login?role=tenant'));
 
   const typeConfig = TYPE_CONFIG[property.propertyType] ?? TYPE_CONFIG.residential;
   const isOccupied = !property.available;
@@ -44,12 +51,6 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
     }
   };
 
-  const copyPhone = async () => {
-    if (!unlockedPhone) return;
-    await navigator.clipboard.writeText(unlockedPhone);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <>
@@ -62,7 +63,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
           </div>
 
           {/* Close */}
-          <button onClick={onClose} className="absolute top-4 right-4 p-2 bg-gray-100 rounded-full">
+          <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-10 p-2.5 bg-gray-100 rounded-full">
             <X size={16} className="text-gray-600" />
           </button>
 
@@ -149,19 +150,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
                 {isUnlocked ? (
                   <div className="space-y-2">
                     <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-2">Contact Details</p>
-                    <div className="bg-green-50 rounded-xl px-4 py-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Phone size={16} className="text-green-600" />
-                        <span className="font-bold text-green-800">{unlockedPhone}</span>
-                      </div>
-                      <button onClick={copyPhone} className="text-green-500">
-                        {copied ? <Check size={16} /> : <Copy size={16} />}
-                      </button>
-                    </div>
-                    <div className="bg-gray-50 rounded-xl px-4 py-3 text-sm text-gray-600 flex items-start gap-2">
-                      <MapPin size={14} className="flex-shrink-0 mt-0.5 text-gray-400" />
-                      <span>{unlockedAddress}</span>
-                    </div>
+                    <ContactActions phone={unlockedPhone!} address={unlockedAddress} title={property.title} size="md" />
                     {property.lat && property.lng && (
                       <button
                         onClick={openDirections}
@@ -173,10 +162,10 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
                   </div>
                 ) : (
                   <button
-                    onClick={() => setShowPayModal(true)}
-                    className="w-full flex items-center justify-center gap-2 bg-orange-500 text-white py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors"
+                    onClick={handleContact}
+                    className="w-full flex items-center justify-center gap-2 bg-orange-700 text-white py-3 rounded-xl font-semibold active:bg-orange-800 transition-colors"
                   >
-                    <Lock size={16} /> Unlock Contact · ₹50
+                    <Lock size={16} /> {t('contact_owner')}
                   </button>
                 )}
               </div>

@@ -57,6 +57,14 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
             </button>
           )}
 
+          {!userProfile ? (
+            <button
+              onClick={() => router.push('/login')}
+              className="bg-white text-orange-700 rounded-xl px-3 py-1.5 text-sm font-semibold"
+            >
+              {t('login')}
+            </button>
+          ) : (
           <div className="flex items-center gap-2">
             <div className="text-right">
               <div className="text-white text-xs font-medium">{userProfile?.name}</div>
@@ -70,6 +78,7 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
               <LogOut size={16} className="text-white" />
             </button>
           </div>
+          )}
         </div>
       </div>
     </div>
