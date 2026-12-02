@@ -42,6 +42,12 @@ export default function LoginPage() {
     }
   }, [authLoading, firebaseUser, userProfile, router]);
 
+  // Coming from "Contact owner" (/login?role=tenant): skip the role step.
+  useEffect(() => {
+    const r = new URLSearchParams(window.location.search).get('role');
+    if (r === 'tenant' || r === 'lender') { setRole(r); setStep('phone'); }
+  }, []);
+
   useEffect(() => {
     if (countdown > 0) {
       const t = setTimeout(() => setCountdown((c) => c - 1), 1000);

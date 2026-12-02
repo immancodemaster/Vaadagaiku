@@ -54,6 +54,14 @@ const T = {
 
     // Property Card
     unlock_contact: 'Unlock Contact',
+    contact_owner: 'Contact owner',
+    call_owner: 'Call',
+    whatsapp: 'WhatsApp',
+    copy_number: 'Copy number',
+    copied: 'Copied',
+    wa_message: 'Hi, I saw your listing "{title}" on Vaadagaiku. Is it still available?',
+    login: 'Login',
+    view_details: 'View details',
     per_month: '/mo',
     views: 'views',
     like: 'Like',
@@ -299,6 +307,14 @@ const T = {
 
     // Property Card
     unlock_contact: 'தொடர்பை திறக்கவும்',
+    contact_owner: 'உரிமையாளரைத் தொடர்புகொள்ள',
+    call_owner: 'அழைக்க',
+    whatsapp: 'WhatsApp',
+    copy_number: 'எண்ணை நகலெடு',
+    copied: 'நகலெடுக்கப்பட்டது',
+    wa_message: 'வணக்கம், Vaadagaiku-ல் உங்கள் "{title}" விளம்பரத்தைப் பார்த்தேன். இன்னும் வாடகைக்கு உள்ளதா?',
+    login: 'உள்நுழைய',
+    view_details: 'விவரங்கள்',
     per_month: '/மாதம்',
     views: 'பார்வைகள்',
     like: 'பிடித்தது',

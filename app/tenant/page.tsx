@@ -14,6 +14,7 @@ import AppTour from '@/components/AppTour';
 import Navbar from '@/components/Navbar';
 import FilterBar from '@/components/FilterBar';
 import PropertyCard from '@/components/PropertyCard';
+import PropertyDetailModal from '@/components/PropertyDetailModal';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Home } from 'lucide-react';
 
@@ -29,10 +30,11 @@ export default function TenantPage() {
   const [savedIds, setSavedIds]         = useState<Set<string>>(new Set());
   const [likedIds, setLikedIds]         = useState<Set<string>>(new Set());
   const [loadingProps, setLoadingProps] = useState(true);
+  const [selected, setSelected]         = useState<Property | null>(null);
   const [filters, setFilters] = useState({ location: '', minRent: '', maxRent: '', propertyType: '' as '' | 'residential' | 'commercial' });
 
   useEffect(() => {
-    if (!authLoading && !firebaseUser) router.replace('/login');
+    // Guests may browse; they are asked to log in only when they contact an owner.
     if (!authLoading && userProfile && userProfile.role !== 'tenant') router.replace('/lender');
   }, [authLoading, firebaseUser, userProfile, router]);
 
@@ -93,7 +95,7 @@ export default function TenantPage() {
     return locMatch && minMatch && maxMatch && typeMatch;
   });
 
-  if (authLoading || (loadingProps && !!firebaseUser)) {
+  if (authLoading || loadingProps) {
     return <div className="flex items-center justify-center min-h-screen"><LoadingSpinner size="lg" /></div>;
   }
 
@@ -155,11 +157,24 @@ export default function TenantPage() {
                 onUnlock={(phone, address) => handleUnlock(p.id, phone, address)}
                 onSaveToggle={(saved) => handleSaveToggle(p.id, saved)}
                 onLikeToggle={(liked) => handleLikeToggle(p.id, liked)}
+                onOpen={() => setSelected(p)}
               />
             ))}
           </>
         )}
       </div>
+
+      {selected && (
+        <PropertyDetailModal
+          property={selected}
+          isLiked={likedIds.has(selected.id)}
+          isSaved={savedIds.has(selected.id)}
+          unlockedPhone={unlockedMap[selected.id]?.phone}
+          unlockedAddress={unlockedMap[selected.id]?.address}
+          onClose={() => setSelected(null)}
+          onUnlock={(phone, address) => handleUnlock(selected.id, phone, address)}
+        />
+      )}
     </div>
   );
 }

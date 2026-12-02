@@ -4,8 +4,11 @@ import { useRef, useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { Property } from '@/types';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { MapPin, Phone, Eye, Lock, Star, ChevronDown, ChevronUp, Copy, Check, Home, Building2 } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { MapPin, Phone, Eye, Lock, Star, ChevronDown, ChevronUp, Home, Building2 } from 'lucide-react';
+import ContactActions from './ContactActions';
 import PaymentModal from './PaymentModal';
 
 interface Props {
@@ -18,6 +21,8 @@ interface Props {
   onUnlock?: (phone: string, address: string) => void;
   onSaveToggle?: (saved: boolean) => void;
   onLikeToggle?: (liked: boolean) => void;
+  /** Open the full detail sheet (single tap on the card). */
+  onOpen?: () => void;
 }
 
 const TYPE_CONFIG = {
@@ -29,17 +34,20 @@ export default function PropertyCard({
   property, isLender,
   isSaved = false, isLiked = false,
   unlockedPhone, unlockedAddress,
-  onUnlock, onSaveToggle, onLikeToggle,
+  onUnlock, onSaveToggle, onLikeToggle, onOpen,
 }: Props) {
   const videoRef    = useRef<HTMLVideoElement>(null);
   const cardRef     = useRef<HTMLDivElement>(null);
   const lastTapRef  = useRef(0);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { firebaseUser } = useAuth();
+  const { t } = useLanguage();
+  const router = useRouter();
+  const goLogin = () => router.push('/login?role=tenant');
 
   const [showPayModal, setShowPayModal] = useState(false);
   const [expanded, setExpanded]         = useState(false);
   const [viewCounted, setViewCounted]   = useState(false);
-  const [copied, setCopied]             = useState(false);
   const [saved, setSaved]               = useState(isSaved);
   const [liked, setLiked]               = useState(isLiked);
   const [showHeart, setShowHeart]       = useState(false);
@@ -73,7 +81,8 @@ export default function PropertyCard({
   }, [property.id, viewCounted, isLender]);
 
   const doLike = async () => {
-    if (!firebaseUser || isLender) return;
+    if (isLender) return;
+    if (!firebaseUser) return goLogin();
     const likeId = `${firebaseUser.uid}_${property.id}`;
     const likeRef = doc(db, 'likes', likeId);
     if (liked) {
@@ -91,16 +100,26 @@ export default function PropertyCard({
     }
   };
 
+  // Double tap = like; single tap = open details (waits briefly to tell them apart).
   const handleVideoTap = () => {
     const now = Date.now();
     if (now - lastTapRef.current < 350) {
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      tapTimerRef.current = null;
+      lastTapRef.current = 0;
       doLike();
+      return;
     }
     lastTapRef.current = now;
+    if (onOpen) tapTimerRef.current = setTimeout(() => { tapTimerRef.current = null; onOpen(); }, 360);
   };
+  useEffect(() => () => { if (tapTimerRef.current) clearTimeout(tapTimerRef.current); }, []);
+
+  const handleContact = () => (firebaseUser ? setShowPayModal(true) : goLogin());
 
   const toggleSave = async () => {
-    if (!firebaseUser || isLender) return;
+    if (isLender) return;
+    if (!firebaseUser) return goLogin();
     const saveId = `${firebaseUser.uid}_${property.id}`;
     const saveRef = doc(db, 'saves', saveId);
     if (saved) {
@@ -114,13 +133,6 @@ export default function PropertyCard({
       setSaved(true);
       onSaveToggle?.(true);
     }
-  };
-
-  const copyPhone = async () => {
-    if (!unlockedPhone) return;
-    await navigator.clipboard.writeText(unlockedPhone);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -183,7 +195,13 @@ export default function PropertyCard({
         {/* Content */}
         <div className="p-4">
           <div className="flex items-start justify-between gap-2 mb-1">
-            <div className="font-bold text-gray-900 text-base leading-tight">{property.title}</div>
+            <button
+              onClick={onOpen}
+              disabled={!onOpen}
+              className="font-bold text-gray-900 text-base leading-tight text-left"
+            >
+              {property.title}
+            </button>
             <div className="text-orange-500 font-bold text-base whitespace-nowrap">
               ₹{property.rent.toLocaleString('en-IN')}
               <span className="text-gray-400 font-normal text-xs">/mo</span>
@@ -206,7 +224,7 @@ export default function PropertyCard({
                   }`}
                 >
                   <span>👍</span>
-                  <span className="text-xs font-medium">{liked ? 'Liked' : 'Like'}</span>
+                  <span className="text-xs font-medium">{liked ? t('liked') : t('like')}</span>
                 </button>
                 <button
                   onClick={toggleSave}
@@ -215,7 +233,7 @@ export default function PropertyCard({
                   }`}
                 >
                   <span>❤️</span>
-                  <span className="text-xs font-medium">{saved ? 'Saved' : 'Save'}</span>
+                  <span className="text-xs font-medium">{saved ? t('saved') : t('save')}</span>
                 </button>
               </div>
             )}
@@ -254,27 +272,13 @@ export default function PropertyCard({
                 <span className="text-gray-400 text-xs truncate">{property.address}</span>
               </div>
             ) : isUnlocked ? (
-              <div className="space-y-2">
-                <div className="bg-green-50 rounded-xl px-3 py-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Phone size={14} className="text-green-600" />
-                    <span className="font-semibold text-green-800 text-sm">{unlockedPhone}</span>
-                  </div>
-                  <button onClick={copyPhone} className="text-green-500">
-                    {copied ? <Check size={14} /> : <Copy size={14} />}
-                  </button>
-                </div>
-                <div className="bg-gray-50 rounded-xl px-3 py-2 text-xs text-gray-600 flex items-start gap-2">
-                  <MapPin size={12} className="flex-shrink-0 mt-0.5 text-gray-400" />
-                  <span>{unlockedAddress}</span>
-                </div>
-              </div>
+              <ContactActions phone={unlockedPhone!} address={unlockedAddress} title={property.title} />
             ) : (
               <button
-                onClick={() => setShowPayModal(true)}
-                className="w-full flex items-center justify-center gap-2 bg-orange-500 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-orange-600 transition-colors"
+                onClick={handleContact}
+                className="w-full flex items-center justify-center gap-2 bg-orange-700 text-white py-2.5 rounded-xl font-semibold text-sm active:bg-orange-800 transition-colors"
               >
-                <Lock size={14} /> Unlock Contact · ₹50
+                <Lock size={14} /> {t('contact_owner')}
               </button>
             )}
           </div>
