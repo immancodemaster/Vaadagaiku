@@ -168,7 +168,6 @@ export default function SavedPage() {
           onClose={() => setSelected(null)}
           onUnlock={(phone, address) => {
             setUnlockedMap((prev) => ({ ...prev, [selected.id]: { phone, address } }));
-            setSelected(null);
           }}
         />
       )}
