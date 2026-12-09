@@ -12,7 +12,7 @@ export default function Home() {
   useEffect(() => {
     if (loading) return;
     if (!firebaseUser) {
-      router.replace('/login');
+      router.replace('/tenant'); // guests browse first; login happens on "Contact owner"
     } else if (!userProfile) {
       router.replace('/role-select');
     } else if (userProfile.role === 'admin') {
