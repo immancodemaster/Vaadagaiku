@@ -12,7 +12,8 @@ export default function Home() {
   useEffect(() => {
     if (loading) return;
     if (!firebaseUser) {
-      router.replace('/login');
+      // Guests go straight to the listings; login is asked only on "Contact owner".
+      router.replace('/tenant');
     } else if (!userProfile) {
       router.replace('/role-select');
     } else if (userProfile.role === 'admin') {

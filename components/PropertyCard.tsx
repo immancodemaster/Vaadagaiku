@@ -5,8 +5,9 @@ import { db } from '@/lib/firebase';
 import { doc, updateDoc, increment, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { Property } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
-import { MapPin, Phone, Eye, Lock, Star, ChevronDown, ChevronUp, Copy, Check, Home, Building2 } from 'lucide-react';
-import PaymentModal from './PaymentModal';
+import { useRouter } from 'next/navigation';
+import { MapPin, Phone, Eye, Star, ChevronDown, ChevronUp, Home, Building2 } from 'lucide-react';
+import ContactActions from './ContactActions';
 
 interface Props {
   property: Property;
@@ -18,6 +19,8 @@ interface Props {
   onUnlock?: (phone: string, address: string) => void;
   onSaveToggle?: (saved: boolean) => void;
   onLikeToggle?: (liked: boolean) => void;
+  /** Tenant feed: open the full detail sheet. */
+  onOpen?: () => void;
 }
 
 const TYPE_CONFIG = {
@@ -29,22 +32,21 @@ export default function PropertyCard({
   property, isLender,
   isSaved = false, isLiked = false,
   unlockedPhone, unlockedAddress,
-  onUnlock, onSaveToggle, onLikeToggle,
+  onUnlock, onSaveToggle, onLikeToggle, onOpen,
 }: Props) {
   const videoRef    = useRef<HTMLVideoElement>(null);
   const cardRef     = useRef<HTMLDivElement>(null);
   const lastTapRef  = useRef(0);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { firebaseUser } = useAuth();
+  const router = useRouter();
 
-  const [showPayModal, setShowPayModal] = useState(false);
   const [expanded, setExpanded]         = useState(false);
   const [viewCounted, setViewCounted]   = useState(false);
-  const [copied, setCopied]             = useState(false);
   const [saved, setSaved]               = useState(isSaved);
   const [liked, setLiked]               = useState(isLiked);
   const [showHeart, setShowHeart]       = useState(false);
 
-  const isUnlocked = !!unlockedPhone;
   const typeConfig = TYPE_CONFIG[property.propertyType] ?? TYPE_CONFIG.residential;
 
   useEffect(() => { setSaved(isSaved); }, [isSaved]);
@@ -72,8 +74,11 @@ export default function PropertyCard({
     return () => observer.disconnect();
   }, [property.id, viewCounted, isLender]);
 
+  useEffect(() => () => { if (tapTimerRef.current) clearTimeout(tapTimerRef.current); }, []);
+
   const doLike = async () => {
-    if (!firebaseUser || isLender) return;
+    if (isLender) return;
+    if (!firebaseUser) { router.push('/login?role=tenant'); return; }
     const likeId = `${firebaseUser.uid}_${property.id}`;
     const likeRef = doc(db, 'likes', likeId);
     if (liked) {
@@ -91,16 +96,23 @@ export default function PropertyCard({
     }
   };
 
+  // Single tap opens the detail sheet; double tap likes (the open is cancelled).
   const handleVideoTap = () => {
     const now = Date.now();
     if (now - lastTapRef.current < 350) {
-      doLike();
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      tapTimerRef.current = null;
+      lastTapRef.current = 0;
+      if (firebaseUser) doLike();
+      return;
     }
     lastTapRef.current = now;
+    if (onOpen) tapTimerRef.current = setTimeout(() => { tapTimerRef.current = null; onOpen(); }, 350);
   };
 
   const toggleSave = async () => {
-    if (!firebaseUser || isLender) return;
+    if (isLender) return;
+    if (!firebaseUser) { router.push('/login?role=tenant'); return; }
     const saveId = `${firebaseUser.uid}_${property.id}`;
     const saveRef = doc(db, 'saves', saveId);
     if (saved) {
@@ -116,18 +128,11 @@ export default function PropertyCard({
     }
   };
 
-  const copyPhone = async () => {
-    if (!unlockedPhone) return;
-    await navigator.clipboard.writeText(unlockedPhone);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   return (
     <>
       <div ref={cardRef} className="card mb-4">
         {/* Video */}
-        <div className="relative bg-black" style={{ paddingTop: '56.25%' }} onClick={handleVideoTap}>
+        <div className={`relative bg-black ${onOpen ? 'cursor-pointer' : ''}`} style={{ paddingTop: '56.25%' }} onClick={handleVideoTap}>
           {property.videoUrl ? (
             <video
               ref={videoRef}
@@ -167,10 +172,12 @@ export default function PropertyCard({
             </div>
           )}
 
-          {/* Views */}
-          <div className="absolute top-2 right-2 bg-black/50 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
-            <Eye size={10} /> {property.views ?? 0}
-          </div>
+          {/* Views (owners only: low numbers at launch make listings look dead to tenants) */}
+          {isLender && (
+            <div className="absolute top-2 right-2 bg-black/50 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
+              <Eye size={10} /> {property.views ?? 0}
+            </div>
+          )}
 
           {/* Double-tap like animation */}
           {showHeart && (
@@ -183,7 +190,11 @@ export default function PropertyCard({
         {/* Content */}
         <div className="p-4">
           <div className="flex items-start justify-between gap-2 mb-1">
-            <div className="font-bold text-gray-900 text-base leading-tight">{property.title}</div>
+            {onOpen ? (
+              <button onClick={onOpen} className="font-bold text-gray-900 text-base leading-tight text-left">{property.title}</button>
+            ) : (
+              <div className="font-bold text-gray-900 text-base leading-tight">{property.title}</div>
+            )}
             <div className="text-orange-500 font-bold text-base whitespace-nowrap">
               ₹{property.rent.toLocaleString('en-IN')}
               <span className="text-gray-400 font-normal text-xs">/mo</span>
@@ -247,47 +258,28 @@ export default function PropertyCard({
 
           <div className="border-t border-gray-100 pt-3 mt-1">
             {isLender ? (
-              <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Phone size={14} className="text-orange-400" />
-                <span>{property.phone}</span>
-                <span className="text-gray-300">·</span>
-                <span className="text-gray-400 text-xs truncate">{property.address}</span>
-              </div>
-            ) : isUnlocked ? (
-              <div className="space-y-2">
-                <div className="bg-green-50 rounded-xl px-3 py-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Phone size={14} className="text-green-600" />
-                    <span className="font-semibold text-green-800 text-sm">{unlockedPhone}</span>
-                  </div>
-                  <button onClick={copyPhone} className="text-green-500">
-                    {copied ? <Check size={14} /> : <Copy size={14} />}
-                  </button>
-                </div>
-                <div className="bg-gray-50 rounded-xl px-3 py-2 text-xs text-gray-600 flex items-start gap-2">
-                  <MapPin size={12} className="flex-shrink-0 mt-0.5 text-gray-400" />
-                  <span>{unlockedAddress}</span>
-                </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500 min-w-0">
+                <Phone size={14} className="text-orange-400 flex-shrink-0" />
+                <span>{property.phone || '—'}</span>
+                {property.address && (
+                  <>
+                    <span className="text-gray-300">·</span>
+                    <span className="text-gray-400 text-xs truncate">{property.address}</span>
+                  </>
+                )}
               </div>
             ) : (
-              <button
-                onClick={() => setShowPayModal(true)}
-                className="w-full flex items-center justify-center gap-2 bg-orange-500 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-orange-600 transition-colors"
-              >
-                <Lock size={14} /> Unlock Contact · ₹50
-              </button>
+              <ContactActions
+                property={property}
+                unlockedPhone={unlockedPhone}
+                unlockedAddress={unlockedAddress}
+                onUnlock={onUnlock}
+              />
             )}
           </div>
         </div>
       </div>
 
-      {showPayModal && (
-        <PaymentModal
-          property={property}
-          onClose={() => setShowPayModal(false)}
-          onSuccess={(phone, address) => { setShowPayModal(false); onUnlock?.(phone, address); }}
-        />
-      )}
     </>
   );
 }

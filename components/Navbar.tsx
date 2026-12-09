@@ -5,7 +5,7 @@ import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { LogOut, Plus, Bookmark } from 'lucide-react';
+import { LogOut, Plus, Bookmark, LogIn } from 'lucide-react';
 
 interface NavbarProps {
   showAdd?: boolean;
@@ -13,7 +13,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ showAdd, onAdd }: NavbarProps) {
-  const { userProfile } = useAuth();
+  const { firebaseUser, userProfile } = useAuth();
   const { lang, setLang, t } = useLanguage();
   const router = useRouter();
 
@@ -57,6 +57,14 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
             </button>
           )}
 
+          {!firebaseUser ? (
+            <button
+              onClick={() => router.push('/login')}
+              className="bg-white text-orange-700 rounded-xl px-3 py-1.5 text-sm font-semibold flex items-center gap-1"
+            >
+              <LogIn size={15} /> {t('login')}
+            </button>
+          ) : (
           <div className="flex items-center gap-2">
             <div className="text-right">
               <div className="text-white text-xs font-medium">{userProfile?.name}</div>
@@ -70,6 +78,7 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
               <LogOut size={16} className="text-white" />
             </button>
           </div>
+          )}
         </div>
       </div>
     </div>

@@ -42,6 +42,14 @@ export default function LoginPage() {
     }
   }, [authLoading, firebaseUser, userProfile, router]);
 
+  // Came from "Contact owner" on the feed: they are a tenant, skip the role question.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('role') === 'tenant') {
+      setRole('tenant');
+      setStep('phone');
+    }
+  }, []);
+
   useEffect(() => {
     if (countdown > 0) {
       const t = setTimeout(() => setCountdown((c) => c - 1), 1000);

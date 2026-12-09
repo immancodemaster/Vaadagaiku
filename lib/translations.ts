@@ -244,6 +244,15 @@ const T = {
     admin_consent: 'The owner agreed (in person or on the phone) to list this property and share their phone number and address with tenants who have a Tenant Pass.',
     admin_add_for_owner: 'Add listing for an owner',
     terms_link: 'Terms',
+    contact_owner: 'Contact owner',
+    contact_free_hint: 'Free during launch offer',
+    contact_pass_hint: 'Your pass: {n} contacts left',
+    contact_buy_hint: '₹{p} Pass = {c} owner contacts for {d} days',
+    contact_login_hint: 'Login with your mobile number to see the owner’s phone',
+    call_owner: 'Call',
+    whatsapp: 'WhatsApp',
+    wa_message: 'Hello, I saw your "{title}" ({location}) on Vaadagaiku. Is it still available for rent?',
+    login: 'Login',
   },
 
   ta: {
@@ -489,6 +498,15 @@ const T = {
     admin_consent: 'இந்த சொத்தைப் பதிவு செய்யவும், டெனன்ட் பாஸ் உள்ளவர்களுக்கு போன் எண் மற்றும் முகவரியைக் காட்டவும் உரிமையாளர் (நேரில் அல்லது போனில்) ஒப்புக்கொண்டார்.',
     admin_add_for_owner: 'உரிமையாளருக்காக பதிவு செய்',
     terms_link: 'விதிமுறைகள்',
+    contact_owner: 'உரிமையாளரைத் தொடர்பு கொள்ள',
+    contact_free_hint: 'அறிமுக சலுகை: இலவசம்',
+    contact_pass_hint: 'உங்கள் பாஸ்: {n} தொடர்புகள் மீதம்',
+    contact_buy_hint: '₹{p} பாஸ் = {d} நாளில் {c} உரிமையாளர் தொடர்புகள்',
+    contact_login_hint: 'உரிமையாளர் போன் எண் பார்க்க மொபைல் எண்ணுடன் உள்நுழையவும்',
+    call_owner: 'அழை',
+    whatsapp: 'WhatsApp',
+    wa_message: 'வணக்கம், Vaadagaiku-ல் உங்கள் "{title}" ({location}) பார்த்தேன். இன்னும் வாடகைக்கு இருக்கிறதா?',
+    login: 'உள்நுழை',
   },
 } as const;
 

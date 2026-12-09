@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Property } from '@/types';
-import { MapPin, Phone, X, Star, Eye, Copy, Check, Home, Building2, Lock } from 'lucide-react';
-import PaymentModal from './PaymentModal';
+import { MapPin, X, Star, Home, Building2 } from 'lucide-react';
+import ContactActions from './ContactActions';
 
 interface Props {
   property: Property;
@@ -22,12 +22,9 @@ const TYPE_CONFIG = {
 
 export default function PropertyDetailModal({ property, unlockedPhone, unlockedAddress, isLiked, isSaved, onClose, onUnlock }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [showPayModal, setShowPayModal] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const typeConfig = TYPE_CONFIG[property.propertyType] ?? TYPE_CONFIG.residential;
   const isOccupied = !property.available;
-  const isUnlocked = !!unlockedPhone;
 
   const openDirections = () => {
     if (!property.lat || !property.lng) return;
@@ -42,13 +39,6 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
     } else {
       window.open(`https://maps.google.com/maps?q=${property.lat},${property.lng}`, '_blank');
     }
-  };
-
-  const copyPhone = async () => {
-    if (!unlockedPhone) return;
-    await navigator.clipboard.writeText(unlockedPhone);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -109,9 +99,6 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
                 <Star size={10} fill="currentColor" /> Featured
               </div>
             )}
-            <div className="absolute top-2 right-2 bg-black/50 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
-              <Eye size={10} /> {property.views ?? 0}
-            </div>
           </div>
 
           <div className="px-4 py-4">
@@ -146,37 +133,19 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
             {/* Contact */}
             {!isOccupied && (
               <div className="border-t border-gray-100 pt-4">
-                {isUnlocked ? (
-                  <div className="space-y-2">
-                    <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-2">Contact Details</p>
-                    <div className="bg-green-50 rounded-xl px-4 py-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Phone size={16} className="text-green-600" />
-                        <span className="font-bold text-green-800">{unlockedPhone}</span>
-                      </div>
-                      <button onClick={copyPhone} className="text-green-500">
-                        {copied ? <Check size={16} /> : <Copy size={16} />}
-                      </button>
-                    </div>
-                    <div className="bg-gray-50 rounded-xl px-4 py-3 text-sm text-gray-600 flex items-start gap-2">
-                      <MapPin size={14} className="flex-shrink-0 mt-0.5 text-gray-400" />
-                      <span>{unlockedAddress}</span>
-                    </div>
-                    {property.lat && property.lng && (
-                      <button
-                        onClick={openDirections}
-                        className="w-full flex items-center justify-center gap-2 bg-blue-500 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-600 transition-colors"
-                      >
-                        📍 Get Directions (Google Maps)
-                      </button>
-                    )}
-                  </div>
-                ) : (
+                <ContactActions
+                  property={property}
+                  unlockedPhone={unlockedPhone}
+                  unlockedAddress={unlockedAddress}
+                  onUnlock={onUnlock}
+                  large
+                />
+                {unlockedPhone && property.lat && property.lng && (
                   <button
-                    onClick={() => setShowPayModal(true)}
-                    className="w-full flex items-center justify-center gap-2 bg-orange-500 text-white py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors"
+                    onClick={openDirections}
+                    className="mt-2 w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors"
                   >
-                    <Lock size={16} /> Unlock Contact · ₹50
+                    📍 Get Directions (Google Maps)
                   </button>
                 )}
               </div>
@@ -193,13 +162,6 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
         </div>
       </div>
 
-      {showPayModal && (
-        <PaymentModal
-          property={property}
-          onClose={() => setShowPayModal(false)}
-          onSuccess={(phone, address) => { setShowPayModal(false); onUnlock?.(phone, address); }}
-        />
-      )}
     </>
   );
 }

@@ -14,6 +14,7 @@ import AppTour from '@/components/AppTour';
 import Navbar from '@/components/Navbar';
 import FilterBar from '@/components/FilterBar';
 import PropertyCard from '@/components/PropertyCard';
+import PropertyDetailModal from '@/components/PropertyDetailModal';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Home } from 'lucide-react';
 
@@ -31,9 +32,14 @@ export default function TenantPage() {
   const [loadingProps, setLoadingProps] = useState(true);
   const [filters, setFilters] = useState({ location: '', minRent: '', maxRent: '', propertyType: '' as '' | 'residential' | 'commercial' });
 
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  // Guests can browse; login is asked only when they tap "Contact owner" / Save.
   useEffect(() => {
-    if (!authLoading && !firebaseUser) router.replace('/login');
-    if (!authLoading && userProfile && userProfile.role !== 'tenant') router.replace('/lender');
+    if (authLoading || !firebaseUser) return;
+    if (!userProfile) { router.replace('/role-select'); return; }
+    if (userProfile.role === 'admin') router.replace('/admin');
+    else if (userProfile.role !== 'tenant') router.replace('/lender');
   }, [authLoading, firebaseUser, userProfile, router]);
 
   // If checkout redirected back here (instead of the popup), confirm the pass once.
@@ -93,7 +99,9 @@ export default function TenantPage() {
     return locMatch && minMatch && maxMatch && typeMatch;
   });
 
-  if (authLoading || (loadingProps && !!firebaseUser)) {
+  const openProperty = openId ? properties.find((p) => p.id === openId) : undefined;
+
+  if (authLoading || loadingProps) {
     return <div className="flex items-center justify-center min-h-screen"><LoadingSpinner size="lg" /></div>;
   }
 
@@ -155,11 +163,24 @@ export default function TenantPage() {
                 onUnlock={(phone, address) => handleUnlock(p.id, phone, address)}
                 onSaveToggle={(saved) => handleSaveToggle(p.id, saved)}
                 onLikeToggle={(liked) => handleLikeToggle(p.id, liked)}
+                onOpen={() => setOpenId(p.id)}
               />
             ))}
           </>
         )}
       </div>
+
+      {openProperty && (
+        <PropertyDetailModal
+          property={openProperty}
+          unlockedPhone={unlockedMap[openProperty.id]?.phone}
+          unlockedAddress={unlockedMap[openProperty.id]?.address}
+          isLiked={likedIds.has(openProperty.id)}
+          isSaved={savedIds.has(openProperty.id)}
+          onClose={() => setOpenId(null)}
+          onUnlock={(phone, address) => handleUnlock(openProperty.id, phone, address)}
+        />
+      )}
     </div>
   );
 }

@@ -48,17 +48,15 @@ export default function LenderPage() {
       (snap) => {
         const base = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Property));
         // Owner can read their own private contact; merge it in for display.
+        // Keep contact already loaded so the phone row doesn't blink empty on every snapshot.
+        setProperties((prev) => base.map((p) => {
+          const old = prev.find((o) => o.id === p.id);
+          return old ? { ...p, phone: old.phone, address: old.address } : p;
+        }).sort(byNewest));
+        setLoadingProps(false);
         Promise.all(base.map(async (p) => ({ ...p, ...(await getContact(p.id)) }))).then((withContact) => {
           setProperties(withContact.sort(byNewest));
         });
-        const list = base;
-        list.sort((a, b) => {
-          const at = (a.createdAt as any)?.seconds ?? 0;
-          const bt = (b.createdAt as any)?.seconds ?? 0;
-          return bt - at;
-        });
-        setProperties(list);
-        setLoadingProps(false);
       },
       () => setLoadingProps(false)
     );
