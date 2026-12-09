@@ -1,5 +1,6 @@
 'use client';
 
+import { inTown, TownId } from '@/lib/areas';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
@@ -31,7 +32,7 @@ export default function TenantPage() {
   const [likedIds, setLikedIds]         = useState<Set<string>>(new Set());
   const [loadingProps, setLoadingProps] = useState(true);
   const [selected, setSelected]         = useState<Property | null>(null);
-  const [filters, setFilters] = useState({ location: '', minRent: '', maxRent: '', propertyType: '' as '' | 'residential' | 'commercial' });
+  const [filters, setFilters] = useState({ town: '' as TownId | '', location: '', minRent: '', maxRent: '', propertyType: '' as '' | 'residential' | 'commercial' });
 
   useEffect(() => {
     // Guests may browse; they are asked to log in only when they contact an owner.
@@ -88,11 +89,12 @@ export default function TenantPage() {
     setLikedIds((prev) => { const n = new Set(prev); liked ? n.add(propertyId) : n.delete(propertyId); return n; });
 
   const filtered = properties.filter((p) => {
+    const townMatch = inTown(p.location, filters.town);
     const locMatch  = !filters.location     || p.location.toLowerCase().includes(filters.location.toLowerCase());
     const minMatch  = !filters.minRent      || p.rent >= Number(filters.minRent);
     const maxMatch  = !filters.maxRent      || p.rent <= Number(filters.maxRent);
     const typeMatch = !filters.propertyType || p.propertyType === filters.propertyType;
-    return locMatch && minMatch && maxMatch && typeMatch;
+    return townMatch && locMatch && minMatch && maxMatch && typeMatch;
   });
 
   if (authLoading || loadingProps) {

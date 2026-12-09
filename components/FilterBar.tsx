@@ -3,8 +3,11 @@
 import { useState } from 'react';
 import { SlidersHorizontal, X, Home, Building2 } from 'lucide-react';
 import { PropertyType } from '@/types';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { AREAS, TOWNS, TownId } from '@/lib/areas';
 
 interface Filters {
+  town: TownId | '';
   location: string;
   minRent: string;
   maxRent: string;
@@ -18,9 +21,10 @@ interface FilterBarProps {
 
 export default function FilterBar({ filters, onChange }: FilterBarProps) {
   const [open, setOpen] = useState(false);
-  const hasFilters = filters.location || filters.minRent || filters.maxRent || filters.propertyType;
+  const { lang, t } = useLanguage();
+  const hasFilters = filters.town || filters.location || filters.minRent || filters.maxRent || filters.propertyType;
 
-  const clear = () => onChange({ location: '', minRent: '', maxRent: '', propertyType: '' });
+  const clear = () => onChange({ town: '', location: '', minRent: '', maxRent: '', propertyType: '' });
 
   const setType = (t: PropertyType | '') =>
     onChange({ ...filters, propertyType: filters.propertyType === t ? '' : t });
@@ -51,11 +55,27 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
         </button>
       </div>
 
+      {/* Town chips */}
+      <div className="flex gap-2 mb-3 overflow-x-auto">
+        {[{ id: '' as const, label: t('all_towns') }, ...TOWNS.map((tw) => ({ id: tw.id, label: lang === 'ta' ? tw.ta : tw.en }))].map((c) => (
+          <button
+            key={c.id || 'all'}
+            onClick={() => onChange({ ...filters, town: c.id, location: '' })}
+            className={`px-3 py-1.5 rounded-full border text-sm font-medium whitespace-nowrap transition-colors ${
+              filters.town === c.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-200'
+            }`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+
       {/* Search + more filters */}
       <div className="flex gap-2">
         <input
           type="text"
-          placeholder="Search by location..."
+          placeholder={t('area_placeholder')}
+          list={filters.town ? `filter-areas-${filters.town}` : undefined}
           value={filters.location}
           onChange={(e) => onChange({ ...filters, location: e.target.value })}
           className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-gray-50"
@@ -76,6 +96,12 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           </button>
         )}
       </div>
+
+      {filters.town && (
+        <datalist id={`filter-areas-${filters.town}`}>
+          {AREAS[filters.town].map((a) => <option key={a} value={a} />)}
+        </datalist>
+      )}
 
       {open && (
         <div className="mt-2 flex gap-2">
