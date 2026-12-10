@@ -61,8 +61,8 @@ export default function AdminDeals() {
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h1 className="text-2xl font-bold text-gray-900">{t('admin_deals')}</h1>
         <div className="flex gap-2">
-          <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-2 text-sm">
-            💰 <span className="font-bold text-orange-700">₹{totalRevenue.toLocaleString('en-IN')}</span>
+          <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-2 text-sm">
+            💰 <span className="font-bold text-brand-700">₹{totalRevenue.toLocaleString('en-IN')}</span>
           </div>
           <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-2 text-sm">
             😊 <span className="font-bold text-green-700">{successCount}</span>
@@ -94,7 +94,7 @@ export default function AdminDeals() {
                     <td className="px-4 py-3 font-medium text-gray-900">{d.tenantName}</td>
                     <td className="px-4 py-3 text-gray-500">{d.tenantPhone}</td>
                     <td className="px-4 py-3 text-gray-700">{d.lenderName}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-orange-600">₹{d.amount}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-brand-600">₹{d.amount}</td>
                     <td className="px-4 py-3 text-center">
                       <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-full">{t('paid')}</span>
                     </td>

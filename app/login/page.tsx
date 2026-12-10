@@ -167,9 +167,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <div className="bg-orange-500 px-6 pt-16 pb-10 text-white text-center">
+      <div className="bg-brand-500 px-6 pt-16 pb-10 text-white text-center">
         <div className="text-4xl font-bold mb-1">வாடகைக்கு</div>
-        <div className="text-orange-100 text-sm">{t('tagline')}</div>
+        <div className="text-brand-100 text-sm">{t('tagline')}</div>
       </div>
 
       <div className="flex-1 bg-gray-50 px-6 pt-8">
@@ -185,7 +185,7 @@ export default function LoginPage() {
                 onClick={() => setRole('tenant')}
                 className={`flex flex-col items-center py-6 rounded-2xl border-2 transition-all gap-2 ${
                   role === 'tenant'
-                    ? 'border-orange-500 bg-orange-50 text-orange-600'
+                    ? 'border-brand-500 bg-brand-50 text-brand-600'
                     : 'border-gray-200 bg-white text-gray-500'
                 }`}
               >
@@ -198,7 +198,7 @@ export default function LoginPage() {
                 onClick={() => setRole('lender')}
                 className={`flex flex-col items-center py-6 rounded-2xl border-2 transition-all gap-2 ${
                   role === 'lender'
-                    ? 'border-orange-500 bg-orange-50 text-orange-600'
+                    ? 'border-brand-500 bg-brand-50 text-brand-600'
                     : 'border-gray-200 bg-white text-gray-500'
                 }`}
               >
@@ -222,7 +222,7 @@ export default function LoginPage() {
         {/* ── STEP 2: Phone ── */}
         {step === 'phone' && (
           <div className="card p-6">
-            <button onClick={() => { setStep('role'); setError(''); }} className="text-orange-500 text-sm font-medium mb-4 flex items-center gap-1">
+            <button onClick={() => { setStep('role'); setError(''); }} className="text-brand-500 text-sm font-medium mb-4 flex items-center gap-1">
               ← {t('back')}
             </button>
             <h2 className="text-xl font-bold text-gray-900 mb-1">
@@ -231,7 +231,7 @@ export default function LoginPage() {
             <p className="text-gray-500 text-sm mb-6">{t('sign_in_mobile')}</p>
 
             <label className="label">{t('mobile_number')}</label>
-            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-orange-400 mb-4">
+            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-brand-400 mb-4">
               <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium">+91</span>
               <input
                 type="tel"
@@ -263,7 +263,7 @@ export default function LoginPage() {
         {/* ── STEP 3: OTP ── */}
         {step === 'otp' && (
           <div className="card p-6">
-            <button onClick={() => { setStep('phone'); setOtp(''); setError(''); }} className="text-orange-500 text-sm font-medium mb-4 flex items-center gap-1">
+            <button onClick={() => { setStep('phone'); setOtp(''); setError(''); }} className="text-brand-500 text-sm font-medium mb-4 flex items-center gap-1">
               ← {t('back')}
             </button>
             <h2 className="text-xl font-bold text-gray-900 mb-1">{t('enter_otp')}</h2>
@@ -291,7 +291,7 @@ export default function LoginPage() {
             <div className="text-center">
               {countdown > 0
                 ? <span className="text-gray-400 text-sm">{t('resend_in')} {countdown}s</span>
-                : <button onClick={sendOtp} disabled={loading} className="text-orange-500 text-sm font-medium flex items-center gap-1 mx-auto"><RefreshCw size={14} /> {t('resend_otp')}</button>
+                : <button onClick={sendOtp} disabled={loading} className="text-brand-500 text-sm font-medium flex items-center gap-1 mx-auto"><RefreshCw size={14} /> {t('resend_otp')}</button>
               }
             </div>
           </div>
@@ -300,8 +300,8 @@ export default function LoginPage() {
         {/* ── STEP 4: Name (new users only) ── */}
         {step === 'name' && (
           <div className="card p-6">
-            <div className="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <User size={28} className="text-orange-500" />
+            <div className="w-14 h-14 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <User size={28} className="text-brand-500" />
             </div>
             <h2 className="text-xl font-bold text-gray-900 mb-1 text-center">{t('what_is_your_name')}</h2>
             <p className="text-gray-500 text-sm mb-6 text-center">{t('name_shown')}</p>
@@ -331,8 +331,8 @@ export default function LoginPage() {
 
         <p className="text-center text-gray-400 text-xs mt-6 px-4 pb-3">
           {t('agree_prefix')}{' '}
-          <Link href="/terms" className="underline hover:text-orange-700">{t('terms_of_service')}</Link> {t('and')}{' '}
-          <Link href="/privacy" className="underline hover:text-orange-700">{t('privacy_policy')}</Link>{t('agree_suffix')}
+          <Link href="/terms" className="underline hover:text-brand-700">{t('terms_of_service')}</Link> {t('and')}{' '}
+          <Link href="/privacy" className="underline hover:text-brand-700">{t('privacy_policy')}</Link>{t('agree_suffix')}
         </p>
         <div className="pb-8"><LegalFooter /></div>
       </div>

@@ -95,9 +95,9 @@ export default function LenderPage() {
       {/* Houses / Turfs toggle */}
       {HOURLY_ENABLED && (
       <div className="px-4 pt-3 pb-1">
-        <div className="flex bg-orange-50 border border-orange-100 p-1 rounded-2xl">
+        <div className="flex bg-brand-50 border border-brand-100 p-1 rounded-2xl">
           <button
-            className="flex-1 py-2 rounded-xl text-sm font-semibold bg-white text-orange-600 shadow-sm"
+            className="flex-1 py-2 rounded-xl text-sm font-semibold bg-white text-brand-600 shadow-sm"
           >
             🏠 Houses
           </button>
@@ -124,7 +124,7 @@ export default function LenderPage() {
             <p className="text-gray-400 text-sm mt-1 mb-6">{t('no_listings_desc')}</p>
             <button
               onClick={() => router.push('/lender/add-property')}
-              className="inline-flex items-center gap-2 bg-orange-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-orange-600 transition-colors"
+              className="inline-flex items-center gap-2 bg-brand-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-brand-600 transition-colors"
             >
               <Plus size={16} /> {t('add_property')}
             </button>

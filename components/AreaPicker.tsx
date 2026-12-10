@@ -29,7 +29,7 @@ export default function AreaPicker({ value, onChange }: { value: string; onChang
             type="button"
             onClick={() => { setTown(tw.id); emit(area, tw.id); }}
             className={`py-2.5 rounded-xl border text-sm font-semibold transition-colors ${
-              town === tw.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-700 border-gray-200'
+              town === tw.id ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-700 border-gray-200'
             }`}
           >
             {lang === 'ta' ? tw.ta : tw.en}

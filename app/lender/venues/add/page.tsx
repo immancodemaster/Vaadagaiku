@@ -85,10 +85,10 @@ export default function AddVenuePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-orange-500 px-4 pt-12 pb-4 sticky top-0 z-40">
+      <div className="bg-white border-b border-gray-100 px-4 pt-12 pb-4 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400 text-white"><ArrowLeft size={18} /></button>
-          <h1 className="text-white font-bold text-lg">{t('add_venue')}</h1>
+          <button onClick={() => router.back()} className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700"><ArrowLeft size={18} /></button>
+          <h1 className="text-gray-900 font-bold text-lg">{t('add_venue')}</h1>
         </div>
       </div>
 
@@ -100,7 +100,7 @@ export default function AddVenuePage() {
             {SPORTS.map((s) => (
               <button key={s.value} type="button" onClick={() => setSport(s.value)}
                 className={`flex flex-col items-center py-3 rounded-xl border-2 transition-all gap-1 ${
-                  sport === s.value ? 'border-orange-500 bg-orange-50 text-orange-600' : 'border-gray-200 bg-white text-gray-500'
+                  sport === s.value ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-gray-200 bg-white text-gray-500'
                 }`}>
                 <span className="text-2xl">{s.emoji}</span>
                 <span className="text-xs font-semibold">{s.label}</span>
@@ -119,7 +119,7 @@ export default function AddVenuePage() {
             </div>
           ) : (
             <button type="button" onClick={captureLocation} disabled={locLoading}
-              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-500 hover:border-orange-400 text-sm font-medium">
+              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-500 hover:border-brand-400 text-sm font-medium">
               {locLoading ? t('getting_location') : t('use_my_location')}
             </button>
           )}
@@ -141,14 +141,14 @@ export default function AddVenuePage() {
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => setPricingModel('per_hour')}
                 className={`flex flex-col items-center py-3 px-2 rounded-xl border-2 transition-all gap-0.5 ${
-                  pricingModel === 'per_hour' ? 'border-orange-500 bg-orange-50 text-orange-600' : 'border-gray-200 bg-white text-gray-500'
+                  pricingModel === 'per_hour' ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-gray-200 bg-white text-gray-500'
                 }`}>
                 <span className="font-semibold text-sm">⏱ {t('flat_per_hour')}</span>
                 <span className="text-[10px] text-gray-400 text-center leading-tight">{t('flat_per_hour_desc')}</span>
               </button>
               <button type="button" onClick={() => setPricingModel('per_head')}
                 className={`flex flex-col items-center py-3 px-2 rounded-xl border-2 transition-all gap-0.5 ${
-                  pricingModel === 'per_head' ? 'border-orange-500 bg-orange-50 text-orange-600' : 'border-gray-200 bg-white text-gray-500'
+                  pricingModel === 'per_head' ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-gray-200 bg-white text-gray-500'
                 }`}>
                 <span className="font-semibold text-sm">👤 {t('per_head_label')}</span>
                 <span className="text-[10px] text-gray-400 text-center leading-tight">{t('per_head_desc')}</span>
@@ -191,7 +191,7 @@ export default function AddVenuePage() {
           </div>
           <div>
             <label className="label">{t('contact_phone')}</label>
-            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-orange-400">
+            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-brand-400">
               <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium text-sm">+91</span>
               <input type="tel" inputMode="numeric" maxLength={10} value={form.phone} onChange={(e) => update('phone', e.target.value.replace(/\D/g, ''))} className="flex-1 px-3 py-3 focus:outline-none text-gray-900" />
             </div>

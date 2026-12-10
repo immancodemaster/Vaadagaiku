@@ -27,7 +27,7 @@ export default function Home() {
   return (
     <div className="flex items-center justify-center min-h-screen">
       <div className="text-center">
-        <div className="text-4xl font-bold text-orange-500 mb-2">வாடகைக்கு</div>
+        <div className="text-4xl font-bold text-brand-500 mb-2">வாடகைக்கு</div>
         <div className="text-gray-500 text-sm mb-6">Vaadagaiku</div>
         <LoadingSpinner />
       </div>

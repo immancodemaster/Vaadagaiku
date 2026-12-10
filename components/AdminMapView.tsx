@@ -39,7 +39,7 @@ export default function AdminMapView({ properties }: Props) {
           properties.map((p) => (
             <div key={p.id} className="bg-white rounded-xl border border-gray-100 px-4 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <span className={`w-3 h-3 rounded-full flex-shrink-0 ${!p.available ? 'bg-red-500' : p.verified ? 'bg-green-500' : 'bg-orange-500'}`} />
+                <span className={`w-3 h-3 rounded-full flex-shrink-0 ${!p.available ? 'bg-red-500' : p.verified ? 'bg-green-500' : 'bg-brand-500'}`} />
                 <div className="min-w-0">
                   <p className="font-semibold text-gray-900 text-sm truncate">{p.title}</p>
                   <p className="text-xs text-gray-400">{p.location} · ₹{p.rent?.toLocaleString('en-IN')}/mo</p>

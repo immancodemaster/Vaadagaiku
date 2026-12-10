@@ -108,7 +108,7 @@ export default function AdminDashboard() {
   if (!stats) return null;
 
   const cards = [
-    { icon: '🏠', label: t('kpi_active_houses'),  value: stats.activeHouses,  grad: 'from-orange-500 to-orange-400' },
+    { icon: '🏠', label: t('kpi_active_houses'),  value: stats.activeHouses,  grad: 'from-brand-500 to-brand-400' },
     { icon: '⚽', label: t('kpi_active_turfs'),   value: stats.activeTurfs,   grad: 'from-blue-500 to-blue-400' },
     { icon: '💰', label: t('kpi_today_revenue'),  value: `₹${stats.todayRevenue.toLocaleString('en-IN')}`, grad: 'from-green-500 to-green-400' },
     { icon: '🔓', label: t('kpi_total_unlocks'),  value: stats.totalUnlocks,  grad: 'from-purple-500 to-purple-400' },
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
                   {d.value > 0 ? `₹${d.value >= 1000 ? (d.value / 1000).toFixed(1) + 'k' : d.value}` : ''}
                 </span>
                 <div
-                  className="w-full bg-gradient-to-t from-orange-500 to-orange-300 rounded-t-lg transition-all"
+                  className="w-full bg-gradient-to-t from-brand-500 to-brand-300 rounded-t-lg transition-all"
                   style={{ height: `${Math.max(heightPct, 2)}%` }}
                 />
                 <span className="text-[10px] text-gray-400 font-medium">{d.label}</span>

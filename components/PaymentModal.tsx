@@ -109,7 +109,7 @@ export default function PaymentModal({ property, onClose, onSuccess }: Props) {
       <div className="bg-white w-full max-w-md rounded-t-3xl p-6 pb-10" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2 text-gray-900 font-bold text-lg">
-            <Lock size={20} className="text-orange-500" />
+            <Lock size={20} className="text-brand-500" />
             {t('unlock_contact')}
           </div>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-gray-100">
@@ -117,7 +117,7 @@ export default function PaymentModal({ property, onClose, onSuccess }: Props) {
           </button>
         </div>
 
-        <div className="bg-orange-50 rounded-2xl p-4 mb-5">
+        <div className="bg-brand-50 rounded-2xl p-4 mb-5">
           <div className="font-semibold text-gray-900 mb-1 truncate">{property.title}</div>
           <div className="text-gray-500 text-sm">{property.location}</div>
         </div>
@@ -159,7 +159,7 @@ export default function PaymentModal({ property, onClose, onSuccess }: Props) {
             <div className="bg-gray-50 rounded-xl px-4 py-3 mb-4">
               <div className="flex items-center justify-between">
                 <span className="text-gray-900 font-semibold">{t('pass_name')}</span>
-                <span className="text-2xl font-bold text-orange-500">₹{PASS_PRICE_INR}</span>
+                <span className="text-2xl font-bold text-brand-500">₹{PASS_PRICE_INR}</span>
               </div>
               <p className="text-sm text-gray-500 mt-1">
                 {PASS_CONTACTS} {t('pass_owner_contacts')} · {PASS_DAYS} {t('pass_days')}

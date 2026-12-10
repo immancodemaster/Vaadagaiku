@@ -106,15 +106,15 @@ export default function VenueDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
       {/* Header */}
-      <div className="bg-gradient-to-r from-orange-500 to-orange-400 px-4 pt-12 pb-6">
+      <div className="bg-gradient-to-r from-brand-500 to-brand-400 px-4 pt-12 pb-6">
         <div className="flex items-center gap-3 mb-4">
-          <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400/60 text-white">
+          <button onClick={() => router.back()} className="p-2 rounded-full bg-brand-400/60 text-white">
             <ArrowLeft size={18} />
           </button>
           <h1 className="text-white font-bold text-lg">{venue.name}</h1>
           {venue.verified && <span className="ml-auto bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">✅ Verified</span>}
         </div>
-        <div className="flex items-center gap-4 text-orange-100 text-sm">
+        <div className="flex items-center gap-4 text-brand-100 text-sm">
           <span className="flex items-center gap-1"><MapPin size={13} />{venue.location}</span>
           <span className="flex items-center gap-1"><Clock size={13} />{formatHour(venue.openFrom)}–{formatHour(venue.openTo)}</span>
         </div>
@@ -122,7 +122,7 @@ export default function VenueDetailPage() {
           <span className="text-3xl">{SPORT_EMOJI[venue.sport] ?? '🏟'}</span>
           <div>
             <span className="text-white font-bold text-xl">₹{unitPrice.toLocaleString('en-IN')}</span>
-            <span className="text-orange-200 text-sm">{isPerHead ? t('per_head') : t('per_hour')}</span>
+            <span className="text-brand-200 text-sm">{isPerHead ? t('per_head') : t('per_hour')}</span>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export default function VenueDetailPage() {
             {days.map((day, i) => (
               <button key={day} onClick={() => { setSelectedDate(day); setSelectedHour(null); }}
                 className={`flex-shrink-0 px-4 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                  selectedDate === day ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-200'
+                  selectedDate === day ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-600 border-gray-200'
                 }`}>
                 {formatDateLabel(day, i)}
               </button>
@@ -169,8 +169,8 @@ export default function VenueDetailPage() {
                 <button key={h} disabled={booked} onClick={() => setSelectedHour(selected ? null : h)}
                   className={`py-3 rounded-xl text-xs font-semibold border transition-colors ${
                     booked   ? 'bg-red-50 text-red-400 border-red-200 cursor-not-allowed' :
-                    selected ? 'bg-orange-500 text-white border-orange-500' :
-                               'bg-white text-gray-700 border-gray-200 hover:border-orange-300'
+                    selected ? 'bg-brand-500 text-white border-brand-500' :
+                               'bg-white text-gray-700 border-gray-200 hover:border-brand-300'
                   }`}>
                   {formatHour(h)}
                   {booked && <div className="text-[10px] mt-0.5 text-red-400">{t('slot_booked')}</div>}
@@ -183,7 +183,7 @@ export default function VenueDetailPage() {
         {/* Legend */}
         <div className="flex gap-4 text-xs text-gray-400">
           <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-white border border-gray-200 inline-block"/> {t('slot_available')}</span>
-          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-orange-500 inline-block"/> {t('slot_selected')}</span>
+          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-brand-500 inline-block"/> {t('slot_selected')}</span>
           <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-red-50 border border-red-200 inline-block"/> {t('slot_booked')}</span>
         </div>
       </div>
@@ -212,7 +212,7 @@ export default function VenueDetailPage() {
                 <p className="text-xs text-gray-400">₹{unitPrice} × {players} {t('players')}</p>
               )}
             </div>
-            <p className="text-orange-500 font-bold text-lg">₹{total.toLocaleString('en-IN')}</p>
+            <p className="text-brand-500 font-bold text-lg">₹{total.toLocaleString('en-IN')}</p>
           </div>
           <button onClick={() => setShowPayModal(true)} className="btn-primary">
             {t('book_slot')} · ₹{total.toLocaleString('en-IN')}

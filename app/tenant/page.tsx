@@ -115,11 +115,11 @@ export default function TenantPage() {
       {/* Tab toggle (only when hourly turfs are enabled) */}
       {HOURLY_ENABLED && (
       <div className="px-4 pt-3 pb-1">
-        <div className="flex bg-orange-50 border border-orange-100 p-1 rounded-2xl">
+        <div className="flex bg-brand-50 border border-brand-100 p-1 rounded-2xl">
           <button
             onClick={() => setTab('properties')}
             className={`flex-1 py-2 rounded-xl text-sm font-semibold transition-colors ${
-              tab === 'properties' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500'
+              tab === 'properties' ? 'bg-white text-brand-600 shadow-sm' : 'text-gray-500'
             }`}
           >
             {t('houses')}
@@ -127,7 +127,7 @@ export default function TenantPage() {
           <button
             onClick={() => { setTab('venues'); router.push('/tenant/hourly'); }}
             className={`flex-1 py-2 rounded-xl text-sm font-semibold transition-colors ${
-              tab === 'venues' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500'
+              tab === 'venues' ? 'bg-white text-brand-600 shadow-sm' : 'text-gray-500'
             }`}
           >
             {t('turfs')}

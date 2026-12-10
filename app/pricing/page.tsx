@@ -24,8 +24,8 @@ export default function PricingPage() {
             'Your phone number is shown only to tenants with a Tenant Pass, and only if you allow it when listing',
           ]} />
         </div>
-        <div className="rounded-2xl border-2 border-orange-400 p-5">
-          <div className="text-sm font-semibold text-orange-600">For tenants · Tenant Pass</div>
+        <div className="rounded-2xl border-2 border-brand-400 p-5">
+          <div className="text-sm font-semibold text-brand-600">For tenants · Tenant Pass</div>
           <div className="text-3xl font-bold text-gray-900 mt-1">₹{PASS_PRICE_INR} <span className="text-base font-medium text-gray-500">one-time</span></div>
           <List items={[
             `Owner phone number and full address for up to ${PASS_CONTACTS} listings`,
@@ -42,7 +42,7 @@ export default function PricingPage() {
         'Prices are in Indian Rupees and include all applicable taxes.',
         'The Tenant Pass is a one-time purchase. It does not renew automatically.',
         'Payments are processed securely by our payment partner. We never see or store your card or UPI PIN.',
-        <>Refund rules: see the <Link href="/refund" className="text-orange-600 underline">Refund &amp; Delivery Policy</Link>.</>,
+        <>Refund rules: see the <Link href="/refund" className="text-brand-600 underline">Refund &amp; Delivery Policy</Link>.</>,
       ]} />
     </LegalPage>
   );

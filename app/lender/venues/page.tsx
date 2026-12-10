@@ -60,14 +60,14 @@ export default function LenderVenuesPage() {
 
       {/* Houses / Turfs toggle */}
       <div className="px-4 pt-3 pb-1">
-        <div className="flex bg-orange-50 border border-orange-100 p-1 rounded-2xl">
+        <div className="flex bg-brand-50 border border-brand-100 p-1 rounded-2xl">
           <button
             onClick={() => router.push('/lender')}
             className="flex-1 py-2 rounded-xl text-sm font-semibold text-gray-500"
           >
             🏠 Houses
           </button>
-          <button className="flex-1 py-2 rounded-xl text-sm font-semibold bg-white text-orange-600 shadow-sm">
+          <button className="flex-1 py-2 rounded-xl text-sm font-semibold bg-white text-brand-600 shadow-sm">
             ⚽ Turfs & Stadiums
           </button>
         </div>
@@ -83,22 +83,22 @@ export default function LenderVenuesPage() {
             <p className="text-gray-500 font-medium">No venues yet</p>
             <p className="text-gray-400 text-sm mt-1 mb-6">Add your sports turf or stadium</p>
             <button onClick={() => router.push('/lender/venues/add')}
-              className="inline-flex items-center gap-2 bg-orange-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm">
+              className="inline-flex items-center gap-2 bg-brand-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm">
               <Plus size={16} /> {t('add_venue')}
             </button>
           </div>
         ) : (
           venues.map((v) => (
             <div key={v.id} className="card mb-4">
-              <div className="bg-gradient-to-r from-orange-500 to-orange-400 px-4 py-4 flex items-center gap-3">
+              <div className="bg-gradient-to-r from-brand-500 to-brand-400 px-4 py-4 flex items-center gap-3">
                 <span className="text-3xl">{SPORT_EMOJI[v.sport] ?? '🏟'}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-white font-bold truncate">{v.name}</p>
-                  <p className="text-orange-100 text-xs capitalize">{v.sport}</p>
+                  <p className="text-brand-100 text-xs capitalize">{v.sport}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-white font-bold">₹{v.pricePerHour.toLocaleString('en-IN')}</p>
-                  <p className="text-orange-100 text-xs">{t('per_hour')}</p>
+                  <p className="text-brand-100 text-xs">{t('per_hour')}</p>
                 </div>
               </div>
               <div className="p-3">

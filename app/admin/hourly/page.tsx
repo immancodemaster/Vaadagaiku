@@ -45,9 +45,9 @@ export default function AdminBookings() {
     <div>
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h1 className="text-2xl font-bold text-gray-900">{t('admin_bookings')}</h1>
-        <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-2 text-sm">
-          💸 <span className="font-bold text-orange-700">₹{totalCommission.toLocaleString('en-IN')}</span>
-          <span className="text-orange-600"> {t('total_commission')}</span>
+        <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-2 text-sm">
+          💸 <span className="font-bold text-brand-700">₹{totalCommission.toLocaleString('en-IN')}</span>
+          <span className="text-brand-600"> {t('total_commission')}</span>
         </div>
       </div>
 
@@ -81,7 +81,7 @@ export default function AdminBookings() {
                       <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">{b.date}</td>
                       <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{formatHour(b.hour)}–{formatHour(b.hour + 1)}</td>
                       <td className="px-4 py-3 text-right font-semibold text-gray-900">₹{(b.amount ?? 0).toLocaleString('en-IN')}</td>
-                      <td className="px-4 py-3 text-right font-semibold text-orange-600">₹{commission.toLocaleString('en-IN')}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-brand-600">₹{commission.toLocaleString('en-IN')}</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-col items-center gap-1">
                           <button

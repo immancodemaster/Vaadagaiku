@@ -59,7 +59,7 @@ export default function AdminUsers() {
             key={t}
             onClick={() => setTab(t)}
             className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
-              tab === t ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-200'
+              tab === t ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-600 border-gray-200'
             }`}
           >
             {t === 'lenders' ? `👥 Lenders (${lenders.length})` : `🏠 Tenants (${tenants.length})`}
@@ -84,7 +84,7 @@ export default function AdminUsers() {
                 <tr key={u.id} className="border-t border-gray-50 hover:bg-gray-50">
                   <td className="px-4 py-3 font-medium text-gray-900">{u.name}</td>
                   <td className="px-4 py-3 text-gray-500">{u.phone}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-orange-600">
+                  <td className="px-4 py-3 text-right font-semibold text-brand-600">
                     {tab === 'lenders' ? u.propertyCount : u.unlockCount}
                   </td>
                 </tr>

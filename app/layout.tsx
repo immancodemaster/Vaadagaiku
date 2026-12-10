@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#c2410c',
+  themeColor: '#0f5bd8',
   width: 'device-width',
   initialScale: 1,
   // No maximumScale: people must be able to pinch-zoom (older owners, small text).

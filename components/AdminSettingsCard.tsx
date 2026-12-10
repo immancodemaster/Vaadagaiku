@@ -51,7 +51,7 @@ export default function AdminSettingsCard() {
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-8">
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-bold text-gray-900">⚙️ Payment settings</h2>
-        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${liveFree ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${liveFree ? 'bg-green-100 text-green-700' : 'bg-brand-100 text-brand-700'}`}>
           Live now: {liveFree ? 'FREE launch offer' : `₹${PASS_PRICE_INR} Tenant Pass`}
         </span>
       </div>
@@ -64,7 +64,7 @@ export default function AdminSettingsCard() {
               <span className="block text-xs text-gray-500">Off = tenants see owner contacts free (launch offer).</span>
             </span>
             <input type="checkbox" checked={passRequired} onChange={(e) => setPassRequired(e.target.checked)}
-              className="h-5 w-5 accent-orange-500" />
+              className="h-5 w-5 accent-brand-500" />
           </label>
 
           {!passRequired && (

@@ -82,7 +82,7 @@ export default function AdminProperties() {
         <h1 className="text-2xl font-bold text-gray-900">Properties</h1>
         <button
           onClick={() => router.push('/lender/add-property')}
-          className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-3 py-2 rounded-xl"
+          className="bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-3 py-2 rounded-xl"
         >
           ➕ Add listing for owner
         </button>
@@ -94,7 +94,7 @@ export default function AdminProperties() {
         placeholder="Search by title, area, lender..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white"
+        className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
       />
 
       {/* Filter pills */}
@@ -104,7 +104,7 @@ export default function AdminProperties() {
             key={f.key}
             onClick={() => setFilter(f.key)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-              filter === f.key ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-200'
+              filter === f.key ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-600 border-gray-200'
             }`}
           >
             {f.label}
@@ -154,7 +154,7 @@ export default function AdminProperties() {
                       {p.lenderName}
                       {(p as any).assisted && <div className="text-[10px] text-green-600 font-semibold">🤝 Assisted</div>}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-orange-600">₹{p.rent?.toLocaleString('en-IN')}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-brand-600">₹{p.rent?.toLocaleString('en-IN')}</td>
                     <td className="px-4 py-3 text-right text-gray-500">{p.views ?? 0}</td>
                     <td className="px-4 py-3 text-right text-gray-500">{p.likesCount ?? 0}</td>
                     <td className="px-4 py-3 text-center">

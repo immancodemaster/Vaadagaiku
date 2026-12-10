@@ -37,8 +37,8 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           onClick={() => setType('residential')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-sm font-semibold transition-colors ${
             filters.propertyType === 'residential'
-              ? 'bg-orange-700 text-white border-orange-700'
-              : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'
+              ? 'bg-brand-500 text-white border-brand-500'
+              : 'bg-white text-gray-600 border-gray-200 hover:border-brand-300'
           }`}
         >
           <Home size={14} /> {t('residential')}
@@ -47,8 +47,8 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           onClick={() => setType('commercial')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-sm font-semibold transition-colors ${
             filters.propertyType === 'commercial'
-              ? 'bg-orange-700 text-white border-orange-700'
-              : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'
+              ? 'bg-brand-500 text-white border-brand-500'
+              : 'bg-white text-gray-600 border-gray-200 hover:border-brand-300'
           }`}
         >
           <Building2 size={14} /> {t('commercial')}
@@ -62,7 +62,7 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
             key={c.id || 'all'}
             onClick={() => onChange({ ...filters, town: c.id, location: '' })}
             className={`px-3 py-1.5 rounded-full border text-sm font-medium whitespace-nowrap transition-colors ${
-              filters.town === c.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-200'
+              filters.town === c.id ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-600 border-gray-200'
             }`}
           >
             {c.label}
@@ -78,13 +78,13 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           list={filters.town ? `filter-areas-${filters.town}` : undefined}
           value={filters.location}
           onChange={(e) => onChange({ ...filters, location: e.target.value })}
-          className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-gray-50"
+          className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
         />
         <button
           onClick={() => setOpen(!open)}
           className={`flex items-center gap-1 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${
             filters.minRent || filters.maxRent
-              ? 'bg-orange-500 text-white border-orange-500'
+              ? 'bg-brand-500 text-white border-brand-500'
               : 'border-gray-200 text-gray-600 bg-white'
           }`}
         >
@@ -110,14 +110,14 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
             placeholder={t('min_rent')}
             value={filters.minRent}
             onChange={(e) => onChange({ ...filters, minRent: e.target.value })}
-            className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-gray-50"
+            className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
           />
           <input
             type="number"
             placeholder={t('max_rent')}
             value={filters.maxRent}
             onChange={(e) => onChange({ ...filters, maxRent: e.target.value })}
-            className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-gray-50"
+            className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
           />
         </div>
       )}
