@@ -101,6 +101,8 @@ export default function LoginPage() {
       const code: string = err?.code ?? '';
       if (code.includes('too-many-requests'))   setError(t('err_too_many'));
       else if (code.includes('quota-exceeded')) setError(t('err_otp_quota'));
+      else if (code.includes('unauthorized-domain')) setError(t('err_otp_domain'));
+      else if (code.includes('billing-not-enabled')) setError(t('err_otp_billing'));
       else if (code.includes('operation-not-allowed')) setError('Phone auth not enabled in Firebase. Enable it in Firebase Console → Authentication → Sign-in method → Phone → Save.');
       else {
         console.error('[login] send OTP failed', code, err?.message);
