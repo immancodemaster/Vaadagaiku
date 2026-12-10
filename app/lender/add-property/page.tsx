@@ -159,12 +159,12 @@ export default function AddPropertyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-orange-500 px-4 pt-12 pb-4 sticky top-0 z-40">
+      <div className="bg-white border-b border-gray-100 px-4 pt-12 pb-4 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400 hover:bg-orange-300 text-white">
+          <button onClick={() => router.back()} className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700">
             <ArrowLeft size={18} />
           </button>
-          <h1 className="text-white font-bold text-lg">{isAdmin ? t('admin_add_for_owner') : t('add_property_title')}</h1>
+          <h1 className="text-gray-900 font-bold text-lg">{isAdmin ? t('admin_add_for_owner') : t('add_property_title')}</h1>
         </div>
       </div>
 
@@ -177,13 +177,13 @@ export default function AddPropertyPage() {
           <label className="label mb-3 block">{t('property_purpose')}</label>
           <div className="grid grid-cols-2 gap-3">
             <button type="button" onClick={() => setPropertyType('residential')}
-              className={`flex flex-col items-center py-4 rounded-2xl border-2 transition-all gap-2 ${propertyType === 'residential' ? 'border-orange-500 bg-orange-50 text-orange-600' : 'border-gray-200 bg-white text-gray-500'}`}>
+              className={`flex flex-col items-center py-4 rounded-2xl border-2 transition-all gap-2 ${propertyType === 'residential' ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-gray-200 bg-white text-gray-500'}`}>
               <Home size={28} />
               <span className="font-semibold text-sm">{t('residential_label')}</span>
               <span className="text-xs text-gray-400 text-center">{t('residential_desc')}</span>
             </button>
             <button type="button" onClick={() => setPropertyType('commercial')}
-              className={`flex flex-col items-center py-4 rounded-2xl border-2 transition-all gap-2 ${propertyType === 'commercial' ? 'border-blue-600 bg-blue-50 text-blue-600' : 'border-gray-200 bg-white text-gray-500'}`}>
+              className={`flex flex-col items-center py-4 rounded-2xl border-2 transition-all gap-2 ${propertyType === 'commercial' ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-gray-200 bg-white text-gray-500'}`}>
               <Building2 size={28} />
               <span className="font-semibold text-sm">{t('commercial_label')}</span>
               <span className="text-xs text-gray-400 text-center">{t('commercial_desc')}</span>
@@ -195,13 +195,13 @@ export default function AddPropertyPage() {
         <div className="card p-4">
           <label className="label">{t('property_video')}</label>
           {compressing ? (
-            <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-4 flex items-center gap-3">
+            <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-4 flex items-center gap-3">
               <LoadingSpinner size="sm" />
-              <span className="text-orange-700 text-sm font-medium">{t('optimizing_video')}</span>
+              <span className="text-brand-700 text-sm font-medium">{t('optimizing_video')}</span>
             </div>
           ) : !videoPreview ? (
             <button onClick={() => videoInputRef.current?.click()}
-              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-8 flex flex-col items-center gap-2 text-gray-400 hover:border-orange-400 hover:text-orange-400 transition-colors">
+              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-8 flex flex-col items-center gap-2 text-gray-400 hover:border-brand-400 hover:text-brand-400 transition-colors">
               <Video size={32} />
               <span className="text-sm font-medium">{t('tap_upload_video')}</span>
               <span className="text-xs">{t('video_size_hint')}</span>
@@ -221,7 +221,7 @@ export default function AddPropertyPage() {
                 <span>{t('uploading')}...</span><span>{uploadProgress}%</span>
               </div>
               <div className="bg-gray-200 rounded-full h-1.5">
-                <div className="bg-orange-500 h-1.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }} />
+                <div className="bg-brand-500 h-1.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }} />
               </div>
             </div>
           )}
@@ -240,7 +240,7 @@ export default function AddPropertyPage() {
             </div>
           ) : (
             <button type="button" onClick={captureLocation} disabled={locLoading}
-              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-500 hover:border-orange-400 hover:text-orange-500 transition-colors text-sm font-medium">
+              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-500 hover:border-brand-400 hover:text-brand-500 transition-colors text-sm font-medium">
               {locLoading ? t('getting_location') : t('use_my_location')}
             </button>
           )}
@@ -280,7 +280,7 @@ export default function AddPropertyPage() {
           </div>
           <div>
             <label className="label">{t('contact_phone')} <span className="text-gray-400 text-xs font-normal">{t('contact_phone_hint')}</span></label>
-            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-orange-400">
+            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-brand-400">
               <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium text-sm">+91</span>
               <input type="tel" inputMode="numeric" maxLength={10} placeholder="98765 43210"
                 value={form.phone} onChange={(e) => update('phone', e.target.value.replace(/\D/g, ''))}
@@ -289,12 +289,12 @@ export default function AddPropertyPage() {
           </div>
         </div>
 
-        <label className="flex items-start gap-3 bg-orange-50 border border-orange-100 rounded-xl px-4 py-3 cursor-pointer">
+        <label className="flex items-start gap-3 bg-brand-50 border border-brand-100 rounded-xl px-4 py-3 cursor-pointer">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
-            className="mt-1 h-4 w-4 accent-orange-500 flex-shrink-0" />
+            className="mt-1 h-4 w-4 accent-brand-500 flex-shrink-0" />
           <span className="text-sm text-gray-700">
             {isAdmin ? t('admin_consent') : t('contact_consent')}{' '}
-            <Link href="/terms" target="_blank" className="text-orange-600 underline">{t('terms_link')}</Link>
+            <Link href="/terms" target="_blank" className="text-brand-600 underline">{t('terms_link')}</Link>
           </span>
         </label>
 

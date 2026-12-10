@@ -13,7 +13,7 @@ export function LegalFooter() {
   return (
     <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-gray-400">
       {LEGAL_LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className="hover:text-orange-500 underline-offset-2 hover:underline">
+        <Link key={l.href} href={l.href} className="hover:text-brand-500 underline-offset-2 hover:underline">
           {l.label}
         </Link>
       ))}
@@ -27,8 +27,8 @@ export default function LegalPage({ title, children }: { title: string; children
     <div className="min-h-screen bg-white">
       <header className="border-b border-gray-100">
         <div className="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-orange-500">வாடகைக்கு</Link>
-          <Link href="/login" className="text-sm font-semibold text-orange-600">Sign in</Link>
+          <Link href="/" className="text-xl font-bold text-brand-500">வாடகைக்கு</Link>
+          <Link href="/login" className="text-sm font-semibold text-brand-600">Sign in</Link>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-5 py-8">

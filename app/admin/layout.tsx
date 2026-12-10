@@ -43,7 +43,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* ── Desktop sidebar ── */}
       <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-56 bg-gray-900 text-white flex-col">
         <div className="px-4 pt-8 pb-5 border-b border-gray-700">
-          <div className="text-orange-400 font-bold text-xl">வாடகைக்கு</div>
+          <div className="text-brand-400 font-bold text-xl">வாடகைக்கு</div>
           <div className="text-gray-400 text-xs mt-0.5">Admin Panel</div>
         </div>
         <nav className="flex-1 py-3">
@@ -52,7 +52,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               key={item.href}
               onClick={() => router.push(item.href)}
               className={`w-full text-left px-4 py-3 text-sm font-medium flex items-center gap-3 transition-colors ${
-                pathname === item.href ? 'bg-orange-500 text-white' : 'text-gray-300 hover:bg-gray-800'
+                pathname === item.href ? 'bg-brand-500 text-white' : 'text-gray-300 hover:bg-gray-800'
               }`}
             >
               <span>{item.icon}</span> {t(item.key)}
@@ -80,7 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* ── Mobile top bar ── */}
       <div className="md:hidden bg-gray-900 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
         <div>
-          <div className="text-orange-400 font-bold text-base">வாடகைக்கு</div>
+          <div className="text-brand-400 font-bold text-base">வாடகைக்கு</div>
           <div className="text-gray-400 text-xs">Admin</div>
         </div>
         <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             key={item.href}
             onClick={() => router.push(item.href)}
             className={`flex-1 flex flex-col items-center py-2.5 gap-0.5 text-xs font-medium transition-colors ${
-              pathname === item.href ? 'text-orange-400' : 'text-gray-400'
+              pathname === item.href ? 'text-brand-400' : 'text-gray-400'
             }`}
           >
             <span className="text-lg leading-none">{item.icon}</span>

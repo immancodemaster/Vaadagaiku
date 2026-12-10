@@ -63,7 +63,7 @@ export default function HourlyPage() {
         {SPORTS.map((s) => (
           <button key={s} onClick={() => setSport(s)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-              sport === s ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-200'
+              sport === s ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-600 border-gray-200'
             }`}>
             {SPORT_EMOJI[s]} {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
           </button>

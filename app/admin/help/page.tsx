@@ -16,7 +16,7 @@ interface HelpRequest {
 }
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
-  new:            { label: '🆕 New',            cls: 'bg-orange-100 text-orange-700' },
+  new:            { label: '🆕 New',            cls: 'bg-brand-100 text-brand-700' },
   called:         { label: '📞 Called',         cls: 'bg-blue-100 text-blue-700' },
   listed:         { label: '✅ Listed',         cls: 'bg-green-100 text-green-700' },
   not_interested: { label: '✖ Not interested',  cls: 'bg-gray-100 text-gray-500' },
@@ -48,7 +48,7 @@ export default function AdminHelpRequests() {
         <span className="text-sm text-gray-500 bg-white border border-gray-200 rounded-xl px-3 py-1.5">{open.length} open</span>
       </div>
       <label className="flex items-center gap-2 text-sm text-gray-600 mb-4">
-        <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="accent-orange-500" />
+        <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="accent-brand-500" />
         Show finished requests
       </label>
 
@@ -74,7 +74,7 @@ export default function AdminHelpRequests() {
                 <a href={`tel:${r.phone}`} onClick={() => r.status === 'new' && setStatus(r.id, 'called')}
                   className="px-3 py-2 rounded-xl text-sm font-bold bg-green-600 text-white">📞 {r.phone}</a>
                 <button onClick={() => router.push('/lender/add-property')}
-                  className="px-3 py-2 rounded-xl text-sm font-semibold bg-orange-50 text-orange-600 border border-orange-200">➕ Add listing</button>
+                  className="px-3 py-2 rounded-xl text-sm font-semibold bg-brand-50 text-brand-600 border border-brand-200">➕ Add listing</button>
                 <select value={r.status} onChange={(e) => setStatus(r.id, e.target.value as Status)}
                   className="px-2 py-2 rounded-xl text-sm border border-gray-200 bg-white">
                   {(Object.keys(STATUS) as Status[]).map((s) => <option key={s} value={s}>{STATUS[s].label}</option>)}

@@ -75,19 +75,19 @@ export default function SavedPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-orange-500 px-4 pt-12 pb-0 sticky top-0 z-40">
+      <div className="bg-white border-b border-gray-100 px-4 pt-12 pb-0 sticky top-0 z-40">
         <div className="flex items-center gap-3 mb-3">
-          <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400 text-white">
+          <button onClick={() => router.back()} className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700">
             <ArrowLeft size={18} />
           </button>
-          <h1 className="text-white font-bold text-lg">{t('my_lists')}</h1>
+          <h1 className="text-gray-900 font-bold text-lg">{t('my_lists')}</h1>
         </div>
         {/* Tabs */}
         <div className="flex">
           <button
             onClick={() => setTab('saved')}
             className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
-              tab === 'saved' ? 'text-white border-b-2 border-white' : 'text-orange-200'
+              tab === 'saved' ? 'text-brand-600 border-b-2 border-brand-500' : 'text-gray-500'
             }`}
           >
             {t('saved_tab')} ({savedProps.length})
@@ -95,7 +95,7 @@ export default function SavedPage() {
           <button
             onClick={() => setTab('liked')}
             className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
-              tab === 'liked' ? 'text-white border-b-2 border-white' : 'text-orange-200'
+              tab === 'liked' ? 'text-brand-600 border-b-2 border-brand-500' : 'text-gray-500'
             }`}
           >
             {t('liked_tab')} ({likedProps.length})
@@ -109,7 +109,7 @@ export default function SavedPage() {
             <p className="text-4xl mb-3">{tab === 'saved' ? '❤️' : '👍'}</p>
             <p className="text-gray-500 font-medium">{tab === 'saved' ? t('no_saved') : t('no_liked')}</p>
             <p className="text-gray-400 text-sm mt-1">{tab === 'saved' ? t('browse_save') : t('browse_like')}</p>
-            <button onClick={() => router.push('/tenant')} className="mt-4 text-orange-500 text-sm font-semibold">
+            <button onClick={() => router.push('/tenant')} className="mt-4 text-brand-500 text-sm font-semibold">
               {t('browse_listings')}
             </button>
           </div>
@@ -141,7 +141,7 @@ export default function SavedPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-1">
                     <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">{p.title}</p>
-                    <p className="text-orange-500 font-bold text-sm whitespace-nowrap">₹{p.rent.toLocaleString('en-IN')}</p>
+                    <p className="text-brand-500 font-bold text-sm whitespace-nowrap">₹{p.rent.toLocaleString('en-IN')}</p>
                   </div>
                   <div className="flex items-center gap-1 text-gray-500 text-xs mt-1">
                     <MapPin size={11} />

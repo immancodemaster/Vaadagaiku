@@ -42,7 +42,7 @@ export default function TermsPage() {
         'Browsing listings is free.',
         `The Tenant Pass costs ₹${PASS_PRICE_INR} and shows owner contact details for up to ${PASS_CONTACTS} listings within ${PASS_DAYS} days.`,
         'Use owner contacts only to ask about renting that property. Do not share, sell or misuse them, and do not spam or harass owners.',
-        <>Refunds follow our <Link href="/refund" className="text-orange-600 underline">Refund &amp; Delivery Policy</Link>.</>,
+        <>Refunds follow our <Link href="/refund" className="text-brand-600 underline">Refund &amp; Delivery Policy</Link>.</>,
       ]} />
 
       <H2>5. Your own checks before renting</H2>

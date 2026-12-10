@@ -9,26 +9,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Darker brand orange so white text on buttons/navbar is readable (WCAG AA ≥ 4.5:1).
-        // #f97316 (old orange-500) is kept for the splash screen and logo only.
-        orange: {
-          400: '#ea580c',
-          500: '#c2410c',
-          600: '#9a3412',
-          700: '#9a3412',
-          800: '#7c2d12',
+        // Brand palette, modelled on US rental apps (Zillow, Apartments.com, Zumper):
+        // white surfaces, one confident "trust" blue for actions, near-black text.
+        // Blue is also familiar to Indian users from 99acres, Paytm and bank apps.
+        // brand-500 on white = 6.0:1, brand-600 = 7.8:1 (WCAG AA).
+        brand: {
+          50: '#eff5ff',
+          100: '#dbe8fe',
+          200: '#bfd5fe',
+          300: '#93b8fd',
+          400: '#2f74f0',
+          500: '#0f5bd8',
+          600: '#0b4bb5',
+          700: '#0a3d93',
+          800: '#0b3275',
+          900: '#0c2856',
         },
-        primary: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          200: '#fed7aa',
-          300: '#fdba74',
-          400: '#fb923c',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
-          800: '#9a3412',
-          900: '#7c2d12',
+        // Warm marigold accent (Tamil Nadu festive / kolam colour) for highlights such as
+        // "Featured" and offers. Use with dark text: #f5a524 on gray-900 = 8.7:1.
+        accent: {
+          50: '#fff8eb',
+          100: '#feedc7',
+          200: '#fdd98a',
+          400: '#f5a524',
+          500: '#e08e0b',
+          700: '#92400e',
         },
       },
       fontFamily: {

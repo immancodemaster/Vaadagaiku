@@ -21,7 +21,7 @@ export default function LoadingSpinner({
 
   const spinner = (
     <div
-      className={`${sizeMap[size]} border-4 border-orange-100 border-t-orange-600 rounded-full animate-spin`}
+      className={`${sizeMap[size]} border-4 border-brand-100 border-t-brand-600 rounded-full animate-spin`}
       role="status"
     />
   )

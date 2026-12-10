@@ -178,12 +178,12 @@ export default function EditPropertyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-orange-500 px-4 pt-12 pb-4 sticky top-0 z-40">
+      <div className="bg-white border-b border-gray-100 px-4 pt-12 pb-4 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400 hover:bg-orange-300 text-white">
+          <button onClick={() => router.back()} className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700">
             <ArrowLeft size={18} />
           </button>
-          <h1 className="text-white font-bold text-lg">{t('edit_property_title')}</h1>
+          <h1 className="text-gray-900 font-bold text-lg">{t('edit_property_title')}</h1>
         </div>
       </div>
 
@@ -198,7 +198,7 @@ export default function EditPropertyPage() {
               onClick={() => setPropertyType('residential')}
               className={`flex flex-col items-center py-4 rounded-2xl border-2 transition-all gap-2 ${
                 propertyType === 'residential'
-                  ? 'border-orange-500 bg-orange-50 text-orange-600'
+                  ? 'border-brand-500 bg-brand-50 text-brand-600'
                   : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300'
               }`}
             >
@@ -212,7 +212,7 @@ export default function EditPropertyPage() {
               onClick={() => setPropertyType('commercial')}
               className={`flex flex-col items-center py-4 rounded-2xl border-2 transition-all gap-2 ${
                 propertyType === 'commercial'
-                  ? 'border-blue-600 bg-blue-50 text-blue-600'
+                  ? 'border-brand-500 bg-brand-50 text-brand-600'
                   : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300'
               }`}
             >
@@ -238,12 +238,12 @@ export default function EditPropertyPage() {
               <button onClick={clearNewVideo} className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1">
                 <X size={14} />
               </button>
-              <div className="absolute bottom-2 left-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">{t('new_video')}</div>
+              <div className="absolute bottom-2 left-2 bg-brand-500 text-white text-xs px-2 py-0.5 rounded-full">{t('new_video')}</div>
             </div>
           ) : (
             <button
               onClick={() => videoInputRef.current?.click()}
-              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-400 hover:border-orange-400 hover:text-orange-400 transition-colors text-sm"
+              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-400 hover:border-brand-400 hover:text-brand-400 transition-colors text-sm"
             >
               <Video size={18} />
               {existingVideoUrl ? t('replace_video') : t('upload_video')}
@@ -256,7 +256,7 @@ export default function EditPropertyPage() {
                 <span>{t('uploading')}...</span><span>{uploadProgress}%</span>
               </div>
               <div className="bg-gray-200 rounded-full h-1.5">
-                <div className="bg-orange-500 h-1.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }} />
+                <div className="bg-brand-500 h-1.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }} />
               </div>
             </div>
           )}
@@ -278,7 +278,7 @@ export default function EditPropertyPage() {
               type="button"
               onClick={captureLocation}
               disabled={locLoading}
-              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-500 hover:border-orange-400 hover:text-orange-500 transition-colors text-sm font-medium"
+              className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-500 hover:border-brand-400 hover:text-brand-500 transition-colors text-sm font-medium"
             >
               {locLoading ? t('getting_location') : t('use_my_location')}
             </button>
@@ -309,7 +309,7 @@ export default function EditPropertyPage() {
           </div>
           <div>
             <label className="label">{t('contact_phone')} <span className="text-gray-400 text-xs font-normal">{t('contact_phone_hint')}</span></label>
-            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-orange-400">
+            <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-brand-400">
               <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium text-sm">+91</span>
               <input
                 type="tel"

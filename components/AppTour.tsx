@@ -62,7 +62,7 @@ export default function AppTour({ role }: { role: Role }) {
         <div className="flex justify-between items-center mb-4">
           <button
             onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}
-            className="text-xs font-bold bg-orange-50 text-orange-600 border border-orange-200 px-3 py-1.5 rounded-lg"
+            className="text-xs font-bold bg-brand-50 text-brand-600 border border-brand-200 px-3 py-1.5 rounded-lg"
           >
             {lang === 'en' ? 'தமிழ்' : 'English'}
           </button>
@@ -75,7 +75,7 @@ export default function AppTour({ role }: { role: Role }) {
         <p className="text-gray-600 text-center mt-2 leading-relaxed">{body}</p>
         <div className="flex justify-center gap-1.5 my-5">
           {steps.map((_, n) => (
-            <span key={n} className={`h-2 rounded-full transition-all ${n === i ? 'w-6 bg-orange-500' : 'w-2 bg-gray-200'}`} />
+            <span key={n} className={`h-2 rounded-full transition-all ${n === i ? 'w-6 bg-brand-500' : 'w-2 bg-gray-200'}`} />
           ))}
         </div>
         <div className="flex gap-2">
@@ -86,7 +86,7 @@ export default function AppTour({ role }: { role: Role }) {
           )}
           <button
             onClick={() => (last ? close() : setI(i + 1))}
-            className="flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold"
+            className="flex-1 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold"
           >
             {last ? (lang === 'ta' ? 'தொடங்குவோம்!' : "Let's start!") : (lang === 'ta' ? 'அடுத்து' : 'Next')}
           </button>

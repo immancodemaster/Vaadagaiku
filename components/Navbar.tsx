@@ -23,17 +23,19 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
   };
 
   return (
-    <div className="bg-orange-500 px-4 pt-12 pb-4 sticky top-0 z-40">
+    <div className="bg-white/95 backdrop-blur border-b border-gray-100 px-4 pt-12 pb-3 sticky top-0 z-40">
       <div className="flex items-center justify-between">
         <button onClick={() => router.push('/')} className="flex items-center gap-2">
-          <div className="text-white font-bold text-lg leading-none">{t('app_name')}</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" className="w-8 h-8" />
+          <div className="text-brand-600 font-extrabold text-lg leading-none">{t('app_name')}</div>
         </button>
 
         <div className="flex items-center gap-2">
           {/* Language toggle */}
           <button
             onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}
-            className="px-2 py-1 bg-orange-400 hover:bg-orange-300 rounded-lg text-white text-xs font-bold transition-colors"
+            className="px-2.5 py-1.5 border border-gray-200 hover:bg-gray-50 rounded-lg text-gray-700 text-xs font-bold transition-colors"
           >
             {lang === 'en' ? 'தமிழ்' : 'EN'}
           </button>
@@ -41,7 +43,7 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
           {showAdd && (
             <button
               onClick={onAdd}
-              className="bg-white text-orange-500 rounded-xl px-3 py-1.5 text-sm font-semibold flex items-center gap-1"
+              className="bg-brand-500 hover:bg-brand-600 text-white rounded-xl px-3 py-1.5 text-sm font-semibold flex items-center gap-1"
             >
               <Plus size={15} /> {t('add_property')}
             </button>
@@ -50,32 +52,32 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
           {userProfile?.role === 'tenant' && (
             <button
               onClick={() => router.push('/tenant/saved')}
-              className="p-2 rounded-full bg-orange-400 hover:bg-orange-300 transition-colors"
+              className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
               title={t('saved_liked')}
             >
-              <Bookmark size={16} className="text-white" />
+              <Bookmark size={16} className="text-gray-700" />
             </button>
           )}
 
           {!userProfile ? (
             <button
               onClick={() => router.push('/login')}
-              className="bg-white text-orange-700 rounded-xl px-3 py-1.5 text-sm font-semibold"
+              className="bg-brand-500 hover:bg-brand-600 text-white rounded-xl px-3 py-1.5 text-sm font-semibold"
             >
               {t('login')}
             </button>
           ) : (
           <div className="flex items-center gap-2">
             <div className="text-right">
-              <div className="text-white text-xs font-medium">{userProfile?.name}</div>
-              <div className="text-orange-100 text-xs">{userProfile?.role === 'lender' ? t('owner') : userProfile?.role === 'admin' ? 'Admin' : t('tenant')}</div>
+              <div className="text-gray-900 text-xs font-semibold">{userProfile?.name}</div>
+              <div className="text-gray-500 text-xs">{userProfile?.role === 'lender' ? t('owner') : userProfile?.role === 'admin' ? 'Admin' : t('tenant')}</div>
             </div>
             <button
               onClick={handleSignOut}
-              className="p-2 rounded-full bg-orange-400 hover:bg-orange-300 transition-colors"
+              className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
               title={t('sign_out')}
             >
-              <LogOut size={16} className="text-white" />
+              <LogOut size={16} className="text-gray-700" />
             </button>
           </div>
           )}

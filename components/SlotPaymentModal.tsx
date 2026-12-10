@@ -94,7 +94,7 @@ export default function SlotPaymentModal({ venue, date, hour, amount, players, o
           }
         },
         prefill: { contact: userProfile.phone },
-        theme: { color: '#f97316' },
+        theme: { color: '#0f5bd8' },
         modal: { ondismiss: () => setLoading(false) },
       };
 
@@ -119,7 +119,7 @@ export default function SlotPaymentModal({ venue, date, hour, amount, players, o
         <h2 className="text-lg font-bold text-gray-900 mb-1">{t('book_slot')}</h2>
         <p className="text-gray-500 text-sm mb-5">{venue.name}</p>
 
-        <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4 mb-5 space-y-2">
+        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 mb-5 space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-gray-500">Date</span>
             <span className="font-semibold text-gray-900">{date}</span>
@@ -134,9 +134,9 @@ export default function SlotPaymentModal({ venue, date, hour, amount, players, o
               <span className="font-semibold text-gray-900">{players}</span>
             </div>
           )}
-          <div className="flex justify-between text-sm border-t border-orange-200 pt-2 mt-2">
+          <div className="flex justify-between text-sm border-t border-brand-200 pt-2 mt-2">
             <span className="text-gray-600 font-medium">Total</span>
-            <span className="font-bold text-orange-600 text-base">₹{amount.toLocaleString('en-IN')}</span>
+            <span className="font-bold text-brand-600 text-base">₹{amount.toLocaleString('en-IN')}</span>
           </div>
         </div>
 

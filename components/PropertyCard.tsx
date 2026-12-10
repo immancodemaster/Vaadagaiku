@@ -26,8 +26,8 @@ interface Props {
 }
 
 const TYPE_CONFIG = {
-  residential: { label: 'Home', Icon: Home, bg: 'bg-orange-100 text-orange-700' },
-  commercial:  { label: 'Commercial', Icon: Building2, bg: 'bg-blue-100 text-blue-700' },
+  residential: { label: 'Home', Icon: Home, bg: 'bg-brand-50 text-brand-700' },
+  commercial:  { label: 'Commercial', Icon: Building2, bg: 'bg-accent-100 text-accent-700' },
 } as const;
 
 export default function PropertyCard({
@@ -168,13 +168,13 @@ export default function PropertyCard({
             </div>
           )}
           {property.featured && property.available && (
-            <div className="absolute bottom-2 left-2 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+            <div className="absolute bottom-2 left-2 bg-accent-400 text-gray-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
               <Star size={10} fill="currentColor" /> {t('featured')}
             </div>
           )}
           {/* Verified badge — bottom right */}
           {property.verified && (
-            <div className="absolute bottom-2 right-2 bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+            <div className="absolute bottom-2 right-2 bg-green-700 text-white text-xs font-bold px-2 py-0.5 rounded-full">
               {t('verified_badge')}
             </div>
           )}
@@ -194,24 +194,11 @@ export default function PropertyCard({
 
         {/* Content */}
         <div className="p-4">
-          <div className="flex items-start justify-between gap-2 mb-1">
-            <button
-              onClick={onOpen}
-              disabled={!onOpen}
-              className="font-bold text-gray-900 text-base leading-tight text-left"
-            >
-              {property.title}
-            </button>
-            <div className="text-orange-500 font-bold text-base whitespace-nowrap">
-              ₹{property.rent.toLocaleString('en-IN')}
-              <span className="text-gray-400 font-normal text-xs">{t('per_month')}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-1 text-gray-500 text-sm min-w-0">
-              <MapPin size={13} className="flex-shrink-0" />
-              <span className="truncate">{property.location}</span>
+          {/* Price first, like US rental apps: it is what tenants scan for. */}
+          <div className="flex items-start justify-between gap-2 mb-0.5">
+            <div className="flex items-baseline gap-1 mb-0.5">
+              <span className="text-gray-900 font-extrabold text-xl">₹{property.rent.toLocaleString('en-IN')}</span>
+              <span className="text-gray-500 text-sm">{t('per_month')}</span>
             </div>
 
             {/* Tenant: like + save buttons */}
@@ -220,7 +207,7 @@ export default function PropertyCard({
                 <button
                   onClick={doLike}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-sm border transition-all ${
-                    liked ? 'bg-blue-50 border-blue-300 text-blue-600' : 'bg-gray-50 border-gray-200 text-gray-500'
+                    liked ? 'bg-brand-50 border-brand-300 text-brand-600' : 'bg-gray-50 border-gray-200 text-gray-500'
                   }`}
                 >
                   <span>👍</span>
@@ -246,6 +233,17 @@ export default function PropertyCard({
               </div>
             )}
           </div>
+          <button
+            onClick={onOpen}
+            disabled={!onOpen}
+            className="block font-semibold text-gray-800 text-base leading-snug text-left mb-1"
+          >
+            {property.title}
+          </button>
+          <div className="flex items-start gap-1 text-gray-500 text-sm mb-3">
+            <MapPin size={14} className="flex-shrink-0 mt-0.5" />
+            <span>{property.location}</span>
+          </div>
 
           {property.description && (
             <div className="mb-3">
@@ -255,7 +253,7 @@ export default function PropertyCard({
               {property.description.length > 80 && (
                 <button
                   onClick={() => setExpanded(!expanded)}
-                  className="text-orange-500 text-xs font-medium flex items-center gap-0.5 mt-1"
+                  className="text-brand-600 text-xs font-medium flex items-center gap-0.5 mt-1"
                 >
                   {expanded ? <><ChevronUp size={12} /> {t('less')}</> : <><ChevronDown size={12} /> {t('more')}</>}
                 </button>
@@ -266,7 +264,7 @@ export default function PropertyCard({
           <div className="border-t border-gray-100 pt-3 mt-1">
             {isLender ? (
               <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Phone size={14} className="text-orange-400" />
+                <Phone size={14} className="text-brand-400" />
                 <span>{property.phone}</span>
                 <span className="text-gray-300">·</span>
                 <span className="text-gray-400 text-xs truncate">{property.address}</span>
@@ -276,9 +274,9 @@ export default function PropertyCard({
             ) : (
               <button
                 onClick={handleContact}
-                className="w-full flex items-center justify-center gap-2 bg-orange-700 text-white py-2.5 rounded-xl font-semibold text-sm active:bg-orange-800 transition-colors"
+                className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white py-3 rounded-xl font-semibold text-base active:bg-brand-700 transition-colors"
               >
-                <Lock size={14} /> {t('contact_owner')}
+                <Lock size={16} /> {t('contact_owner')}
               </button>
             )}
           </div>

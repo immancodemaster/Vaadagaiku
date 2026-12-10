@@ -32,7 +32,7 @@ export default function AdminMap() {
       </div>
       <div className="flex gap-4 text-xs text-gray-500 mb-4">
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-green-500 inline-block"/> Verified</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"/> Unverified</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-brand-500 inline-block"/> Unverified</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"/> Occupied</span>
       </div>
       <AdminMapView properties={properties} />

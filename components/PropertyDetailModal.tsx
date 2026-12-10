@@ -20,8 +20,8 @@ interface Props {
 }
 
 const TYPE_CONFIG = {
-  residential: { label: 'Home', Icon: Home, bg: 'bg-orange-100 text-orange-700' },
-  commercial:  { label: 'Commercial', Icon: Building2, bg: 'bg-blue-100 text-blue-700' },
+  residential: { label: 'Home', Icon: Home, bg: 'bg-brand-100 text-brand-700' },
+  commercial:  { label: 'Commercial', Icon: Building2, bg: 'bg-accent-100 text-accent-700' },
 } as const;
 
 export default function PropertyDetailModal({ property, unlockedPhone, unlockedAddress, isLiked, isSaved, onClose, onUnlock }: Props) {
@@ -69,9 +69,9 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
 
           {/* Verified banner */}
           {property.verified && (
-            <div className="mx-4 mt-2 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
+            <div className="mx-4 mt-2 bg-green-50 border border-green-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
               <span className="text-lg">✅</span>
-              <span className="text-blue-700 text-sm font-semibold">{t('verified_by')}</span>
+              <span className="text-green-800 text-sm font-semibold">{t('verified_by')}</span>
             </div>
           )}
 
@@ -106,7 +106,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               <typeConfig.Icon size={10} /> {t(property.propertyType === 'commercial' ? 'commercial' : 'residential')}
             </div>
             {property.featured && (
-              <div className="absolute bottom-2 left-2 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+              <div className="absolute bottom-2 left-2 bg-accent-400 text-gray-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Star size={10} fill="currentColor" /> {t('featured')}
               </div>
             )}
@@ -119,7 +119,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
             {/* Title + Rent */}
             <div className="flex items-start justify-between gap-2 mb-2">
               <h2 className="font-bold text-gray-900 text-lg leading-tight flex-1">{property.title}</h2>
-              <div className="text-orange-500 font-bold text-lg whitespace-nowrap">
+              <div className="text-brand-500 font-bold text-lg whitespace-nowrap">
                 ₹{property.rent.toLocaleString('en-IN')}
                 <span className="text-gray-400 font-normal text-xs">{t('per_month')}</span>
               </div>
@@ -135,7 +135,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
             <div className="flex items-center gap-4 mb-3 text-sm text-gray-500">
               <span>👍 {property.likesCount ?? 0} {t('likes_count')}</span>
               <span>❤️ {property.savesCount ?? 0} {t('saves_count')}</span>
-              {isLiked && <span className="text-blue-500 font-medium">{t('you_liked')}</span>}
+              {isLiked && <span className="text-brand-600 font-medium">{t('you_liked')}</span>}
               {isSaved && <span className="text-red-500 font-medium">{t('you_saved')}</span>}
             </div>
 
@@ -154,7 +154,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
                     {property.lat && property.lng && (
                       <button
                         onClick={openDirections}
-                        className="w-full flex items-center justify-center gap-2 bg-blue-500 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-600 transition-colors"
+                        className="w-full flex items-center justify-center gap-2 bg-white text-brand-600 border-2 border-brand-500 py-2.5 rounded-xl font-semibold text-sm hover:bg-brand-50 transition-colors"
                       >
                         {t('get_directions')}
                       </button>
@@ -163,7 +163,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
                 ) : (
                   <button
                     onClick={handleContact}
-                    className="w-full flex items-center justify-center gap-2 bg-orange-700 text-white py-3 rounded-xl font-semibold active:bg-orange-800 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white py-3 rounded-xl font-semibold text-base active:bg-brand-700 transition-colors"
                   >
                     <Lock size={16} /> {t('contact_owner')}
                   </button>

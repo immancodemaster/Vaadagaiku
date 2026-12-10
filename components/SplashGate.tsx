@@ -12,7 +12,7 @@ const SESSION_KEY = 'vaadagaiku_splash_seen';
 
 /**
  * App opening:
- *  1. Full orange splash with the roof + "வா" logo (~1.5 s, once per visit). It fades out completely.
+ *  1. Full brand-blue splash with the roof + "வா" logo (~1.5 s, once per visit). It fades out completely.
  *  2. Only on the very first visit, a separate screen then asks தமிழ் or English.
  */
 export default function SplashGate() {
@@ -53,14 +53,14 @@ export default function SplashGate() {
   if (phase === 'splash') {
     return (
       <div
-        className="fixed inset-0 z-[200] bg-[#f97316] flex flex-col items-center justify-center transition-opacity duration-300"
+        className="fixed inset-0 z-[200] bg-brand-500 flex flex-col items-center justify-center transition-opacity duration-300"
         style={{ opacity: fading ? 0 : 1 }}
       >
         <div className="flex flex-col items-center splash-pop">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-mark.svg" alt="வாடகைக்கு" className="w-48 h-48" />
           <div className="text-white font-bold text-2xl mt-2 tracking-wide">வாடகைக்கு</div>
-          <div className="text-orange-100 text-sm mt-1">Vaadagaiku</div>
+          <div className="text-brand-100 text-sm mt-1">Vaadagaiku</div>
         </div>
       </div>
     );
@@ -81,13 +81,13 @@ export default function SplashGate() {
         <p className="text-gray-500 text-center mb-8">Choose your language</p>
         <button
           onClick={() => choose('ta')}
-          className="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-2xl rounded-2xl py-4 mb-3 shadow-sm active:scale-95 transition-transform"
+          className="w-full bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-2xl rounded-2xl py-4 mb-3 shadow-sm active:scale-95 transition-transform"
         >
           தமிழ்
         </button>
         <button
           onClick={() => choose('en')}
-          className="w-full bg-white border-2 border-orange-500 text-orange-600 font-bold text-xl rounded-2xl py-4 active:scale-95 transition-transform"
+          className="w-full bg-white border-2 border-brand-500 text-brand-600 font-bold text-xl rounded-2xl py-4 active:scale-95 transition-transform"
         >
           English
         </button>
