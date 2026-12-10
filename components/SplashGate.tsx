@@ -53,7 +53,7 @@ export default function SplashGate() {
   if (phase === 'splash') {
     return (
       <div
-        className="fixed inset-0 z-[200] bg-orange-500 flex flex-col items-center justify-center transition-opacity duration-300"
+        className="fixed inset-0 z-[200] bg-[#f97316] flex flex-col items-center justify-center transition-opacity duration-300"
         style={{ opacity: fading ? 0 : 1 }}
       >
         <div className="flex flex-col items-center splash-pop">

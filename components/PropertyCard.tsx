@@ -158,24 +158,24 @@ export default function PropertyCard({
           {/* Type badge */}
           <div className={`absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${typeConfig.bg}`}>
             <typeConfig.Icon size={10} />
-            {typeConfig.label}
+            {t(property.propertyType === 'commercial' ? 'commercial' : 'residential')}
           </div>
 
           {/* Bottom-left badges */}
           {!property.available && isLender && (
             <div className="absolute bottom-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-              🏠 Occupied
+              {t('occupied')}
             </div>
           )}
           {property.featured && property.available && (
             <div className="absolute bottom-2 left-2 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-              <Star size={10} fill="currentColor" /> Featured
+              <Star size={10} fill="currentColor" /> {t('featured')}
             </div>
           )}
           {/* Verified badge — bottom right */}
           {property.verified && (
             <div className="absolute bottom-2 right-2 bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-              ✅ Verified
+              {t('verified_badge')}
             </div>
           )}
 
@@ -204,7 +204,7 @@ export default function PropertyCard({
             </button>
             <div className="text-orange-500 font-bold text-base whitespace-nowrap">
               ₹{property.rent.toLocaleString('en-IN')}
-              <span className="text-gray-400 font-normal text-xs">/mo</span>
+              <span className="text-gray-400 font-normal text-xs">{t('per_month')}</span>
             </div>
           </div>
 
@@ -257,7 +257,7 @@ export default function PropertyCard({
                   onClick={() => setExpanded(!expanded)}
                   className="text-orange-500 text-xs font-medium flex items-center gap-0.5 mt-1"
                 >
-                  {expanded ? <><ChevronUp size={12} /> Less</> : <><ChevronDown size={12} /> More</>}
+                  {expanded ? <><ChevronUp size={12} /> {t('less')}</> : <><ChevronDown size={12} /> {t('more')}</>}
                 </button>
               )}
             </div>

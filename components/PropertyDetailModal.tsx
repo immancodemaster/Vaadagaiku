@@ -71,7 +71,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
           {property.verified && (
             <div className="mx-4 mt-2 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
               <span className="text-lg">✅</span>
-              <span className="text-blue-700 text-sm font-semibold">Verified by Vaadagaiku Team</span>
+              <span className="text-blue-700 text-sm font-semibold">{t('verified_by')}</span>
             </div>
           )}
 
@@ -80,8 +80,8 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
             <div className="mx-4 mt-2 bg-red-50 border border-red-200 rounded-xl px-4 py-3 flex items-center gap-2">
               <span className="text-xl">🏠</span>
               <div>
-                <p className="text-red-700 font-semibold text-sm">This property is now Occupied</p>
-                <p className="text-red-500 text-xs">The owner has marked it as no longer available</p>
+                <p className="text-red-700 font-semibold text-sm">{t('property_occupied')}</p>
+                <p className="text-red-500 text-xs">{t('occupied_desc')}</p>
               </div>
             </div>
           )}
@@ -103,11 +103,11 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               </div>
             )}
             <div className={`absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${typeConfig.bg}`}>
-              <typeConfig.Icon size={10} /> {typeConfig.label}
+              <typeConfig.Icon size={10} /> {t(property.propertyType === 'commercial' ? 'commercial' : 'residential')}
             </div>
             {property.featured && (
               <div className="absolute bottom-2 left-2 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Star size={10} fill="currentColor" /> Featured
+                <Star size={10} fill="currentColor" /> {t('featured')}
               </div>
             )}
             <div className="absolute top-2 right-2 bg-black/50 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -121,7 +121,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               <h2 className="font-bold text-gray-900 text-lg leading-tight flex-1">{property.title}</h2>
               <div className="text-orange-500 font-bold text-lg whitespace-nowrap">
                 ₹{property.rent.toLocaleString('en-IN')}
-                <span className="text-gray-400 font-normal text-xs">/mo</span>
+                <span className="text-gray-400 font-normal text-xs">{t('per_month')}</span>
               </div>
             </div>
 
@@ -133,10 +133,10 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
 
             {/* Stats */}
             <div className="flex items-center gap-4 mb-3 text-sm text-gray-500">
-              <span>👍 {property.likesCount ?? 0} likes</span>
-              <span>❤️ {property.savesCount ?? 0} saved</span>
-              {isLiked && <span className="text-blue-500 font-medium">You liked this</span>}
-              {isSaved && <span className="text-red-500 font-medium">You saved this</span>}
+              <span>👍 {property.likesCount ?? 0} {t('likes_count')}</span>
+              <span>❤️ {property.savesCount ?? 0} {t('saves_count')}</span>
+              {isLiked && <span className="text-blue-500 font-medium">{t('you_liked')}</span>}
+              {isSaved && <span className="text-red-500 font-medium">{t('you_saved')}</span>}
             </div>
 
             {/* Description */}
@@ -149,14 +149,14 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               <div className="border-t border-gray-100 pt-4">
                 {isUnlocked ? (
                   <div className="space-y-2">
-                    <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-2">Contact Details</p>
+                    <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-2">{t('contact_details')}</p>
                     <ContactActions phone={unlockedPhone!} address={unlockedAddress} title={property.title} size="md" />
                     {property.lat && property.lng && (
                       <button
                         onClick={openDirections}
                         className="w-full flex items-center justify-center gap-2 bg-blue-500 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-600 transition-colors"
                       >
-                        📍 Get Directions (Google Maps)
+                        {t('get_directions')}
                       </button>
                     )}
                   </div>
@@ -173,7 +173,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
 
             {isOccupied && (
               <div className="border-t border-gray-100 pt-4">
-                <p className="text-center text-gray-400 text-sm">Contact unavailable — property is occupied</p>
+                <p className="text-center text-gray-400 text-sm">{t('contact_unavailable')}</p>
               </div>
             )}
 

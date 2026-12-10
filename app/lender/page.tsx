@@ -13,6 +13,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Property } from '@/types';
 import { getContact, contactRef } from '@/lib/contacts';
 import { HOURLY_ENABLED } from '@/lib/features';
@@ -28,6 +29,7 @@ const byNewest = (a: Property, b: Property) =>
 
 export default function LenderPage() {
   const { firebaseUser, userProfile, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loadingProps, setLoadingProps] = useState(true);
@@ -66,7 +68,7 @@ export default function LenderPage() {
   }, [firebaseUser]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this property?')) return;
+    if (!confirm(t('delete_confirm'))) return;
     setDeletingId(id);
     await deleteDoc(contactRef(id)).catch(() => {});
     await deleteDoc(doc(db, 'properties', id));
@@ -110,21 +112,21 @@ export default function LenderPage() {
       )}
 
       <div className="px-4 pt-4 pb-20">
-        <h1 className="section-title mb-1">My Listings</h1>
-        <p className="text-gray-400 text-sm mb-5">{properties.length} {properties.length === 1 ? 'property' : 'properties'}</p>
+        <h1 className="section-title mb-1">{t('my_listings')}</h1>
+        <p className="text-gray-400 text-sm mb-5">{properties.length} {properties.length === 1 ? t('property_word') : t('properties_word')}</p>
 
         <div className="mb-5"><OwnerHelpCard compact={properties.length > 0} /></div>
 
         {properties.length === 0 ? (
           <div className="text-center py-16">
             <Home size={48} className="text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 font-medium">No listings yet</p>
-            <p className="text-gray-400 text-sm mt-1 mb-6">Add your first property to get started</p>
+            <p className="text-gray-500 font-medium">{t('no_listings')}</p>
+            <p className="text-gray-400 text-sm mt-1 mb-6">{t('no_listings_desc')}</p>
             <button
               onClick={() => router.push('/lender/add-property')}
               className="inline-flex items-center gap-2 bg-orange-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-orange-600 transition-colors"
             >
-              <Plus size={16} /> Add Property
+              <Plus size={16} /> {t('add_property')}
             </button>
           </div>
         ) : (
@@ -137,7 +139,7 @@ export default function LenderPage() {
                   onClick={() => router.push(`/lender/edit-property/${p.id}`)}
                   className="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center gap-1"
                 >
-                  <Pencil size={13} /> Edit
+                  <Pencil size={13} /> {t('edit')}
                 </button>
                 <button
                   onClick={() => toggleAvailable(p.id, p.available)}
@@ -147,12 +149,12 @@ export default function LenderPage() {
                       : 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100'
                   }`}
                 >
-                  {p.available ? '✅ Available' : '🏠 Occupied'}
+                  {p.available ? t('available') : t('mark_occupied')}
                 </button>
                 {/* Featured is set by Vaadagaiku admins (later: paid Boost). */}
                 {p.featured && (
                   <span className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border bg-yellow-50 text-yellow-700 border-yellow-200">
-                    <Star size={12} fill="currentColor" /> Featured
+                    <Star size={12} fill="currentColor" /> {t('featured')}
                   </span>
                 )}
                 <button

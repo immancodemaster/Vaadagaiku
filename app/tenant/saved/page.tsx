@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Property } from '@/types';
 import { loadUnlockedContacts } from '@/lib/contacts';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import PropertyDetailModal from '@/components/PropertyDetailModal';
-import { ArrowLeft, MapPin, Eye } from 'lucide-react';
+import { ArrowLeft, MapPin } from 'lucide-react';
 
 type Tab = 'saved' | 'liked';
 
@@ -20,6 +21,7 @@ interface EnrichedProperty extends Property {
 
 export default function SavedPage() {
   const { firebaseUser, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('saved');
   const [savedProps, setSavedProps]   = useState<EnrichedProperty[]>([]);
@@ -78,7 +80,7 @@ export default function SavedPage() {
           <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400 text-white">
             <ArrowLeft size={18} />
           </button>
-          <h1 className="text-white font-bold text-lg">My Lists</h1>
+          <h1 className="text-white font-bold text-lg">{t('my_lists')}</h1>
         </div>
         {/* Tabs */}
         <div className="flex">
@@ -88,7 +90,7 @@ export default function SavedPage() {
               tab === 'saved' ? 'text-white border-b-2 border-white' : 'text-orange-200'
             }`}
           >
-            ❤️ Saved ({savedProps.length})
+            {t('saved_tab')} ({savedProps.length})
           </button>
           <button
             onClick={() => setTab('liked')}
@@ -96,7 +98,7 @@ export default function SavedPage() {
               tab === 'liked' ? 'text-white border-b-2 border-white' : 'text-orange-200'
             }`}
           >
-            👍 Liked ({likedProps.length})
+            {t('liked_tab')} ({likedProps.length})
           </button>
         </div>
       </div>
@@ -105,10 +107,10 @@ export default function SavedPage() {
         {list.length === 0 ? (
           <div className="text-center py-24">
             <p className="text-4xl mb-3">{tab === 'saved' ? '❤️' : '👍'}</p>
-            <p className="text-gray-500 font-medium">No {tab === 'saved' ? 'saved' : 'liked'} properties yet</p>
-            <p className="text-gray-400 text-sm mt-1">Browse listings and {tab === 'saved' ? 'save' : 'like'} ones you like</p>
+            <p className="text-gray-500 font-medium">{tab === 'saved' ? t('no_saved') : t('no_liked')}</p>
+            <p className="text-gray-400 text-sm mt-1">{tab === 'saved' ? t('browse_save') : t('browse_like')}</p>
             <button onClick={() => router.push('/tenant')} className="mt-4 text-orange-500 text-sm font-semibold">
-              Browse Properties →
+              {t('browse_listings')}
             </button>
           </div>
         ) : (
@@ -121,7 +123,7 @@ export default function SavedPage() {
               {/* Occupied banner */}
               {!p.available && (
                 <div className="bg-red-500 text-white text-xs font-bold px-4 py-1.5 flex items-center gap-2">
-                  <span>🏠</span> This property is now OCCUPIED — no longer available
+                  <span>🏠</span> {t('property_occupied')}
                 </div>
               )}
 
@@ -146,10 +148,9 @@ export default function SavedPage() {
                     <span className="truncate">{p.location}</span>
                   </div>
                   <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
-                    <span className="flex items-center gap-1"><Eye size={11} /> {p.views ?? 0}</span>
                     <span>👍 {p.likesCount ?? 0}</span>
                     <span>❤️ {p.savesCount ?? 0}</span>
-                    {p.isLiked && p.isSaved && <span className="text-purple-500">Liked & Saved</span>}
+                    {p.isLiked && p.isSaved && <span className="text-purple-500">{t('liked_and_saved')}</span>}
                   </div>
                 </div>
               </div>
