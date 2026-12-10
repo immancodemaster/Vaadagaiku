@@ -9,6 +9,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Darker brand orange so white text on buttons/navbar is readable (WCAG AA ≥ 4.5:1).
+        // #f97316 (old orange-500) is kept for the splash screen and logo only.
+        orange: {
+          400: '#ea580c',
+          500: '#c2410c',
+          600: '#9a3412',
+          700: '#9a3412',
+          800: '#7c2d12',
+        },
         primary: {
           50: '#fff7ed',
           100: '#ffedd5',
@@ -23,7 +32,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-inter)', 'var(--font-tamil)', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -7,6 +7,7 @@ import { db, storage } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { ArrowLeft, Video, X, CheckCircle, Save, Home, Building2 } from 'lucide-react';
 import { Property, PropertyType } from '@/types';
@@ -15,6 +16,7 @@ import { getContact, saveContact } from '@/lib/contacts';
 export default function EditPropertyPage() {
   const { id } = useParams<{ id: string }>();
   const { firebaseUser, userProfile } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
 
   const [propertyType, setPropertyType] = useState<PropertyType>('residential');
@@ -41,11 +43,11 @@ export default function EditPropertyPage() {
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   const captureLocation = () => {
-    if (!navigator.geolocation) { setError('Geolocation not supported'); return; }
+    if (!navigator.geolocation) { setError(t('geo_unsupported')); return; }
     setLocLoading(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => { setLat(pos.coords.latitude); setLng(pos.coords.longitude); setLocLoading(false); },
-      () => { setError('Location access denied.'); setLocLoading(false); }
+      () => { setError(t('location_denied')); setLocLoading(false); }
     );
   };
 
@@ -83,7 +85,7 @@ export default function EditPropertyPage() {
   const handleVideoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 100 * 1024 * 1024) { setError('Video must be under 100 MB'); return; }
+    if (file.size > 100 * 1024 * 1024) { setError(t('video_too_big')); return; }
     setNewVideoFile(file);
     setNewVideoPreview(URL.createObjectURL(file));
     setError('');
@@ -96,11 +98,11 @@ export default function EditPropertyPage() {
   };
 
   const validate = () => {
-    if (!form.title.trim()) return 'Property title is required';
-    if (!form.rent || Number(form.rent) <= 0) return 'Enter a valid rent amount';
-    if (!form.location.trim()) return 'Location is required';
-    if (!form.address.trim()) return 'Full address is required';
-    if (!form.phone.trim() || form.phone.length < 10) return 'Enter a valid phone number';
+    if (!form.title.trim()) return t('property_title');
+    if (!form.rent || Number(form.rent) <= 0) return t('monthly_rent');
+    if (!form.location.trim()) return t('location_area');
+    if (!form.address.trim()) return t('full_address');
+    if (!form.phone.trim() || form.phone.length < 10) return t('valid_phone');
     return null;
   };
 
@@ -151,7 +153,7 @@ export default function EditPropertyPage() {
       setSuccess(true);
       setTimeout(() => router.replace(userProfile?.role === 'admin' ? '/admin/properties' : '/lender'), 1200);
     } catch (err: any) {
-      setError(err.message || 'Failed to save. Try again.');
+      setError(err.message || t('failed_save'));
       setSaving(false);
     }
   };
@@ -168,8 +170,8 @@ export default function EditPropertyPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-center px-6">
         <CheckCircle size={56} className="text-green-500 mb-4" />
-        <h2 className="text-xl font-bold text-gray-900">Changes Saved!</h2>
-        <p className="text-gray-500 mt-2">Redirecting to your listings...</p>
+        <h2 className="text-xl font-bold text-gray-900">{t('changes_saved')}</h2>
+        <p className="text-gray-500 mt-2">{t('redirecting')}</p>
       </div>
     );
   }
@@ -181,7 +183,7 @@ export default function EditPropertyPage() {
           <button onClick={() => router.back()} className="p-2 rounded-full bg-orange-400 hover:bg-orange-300 text-white">
             <ArrowLeft size={18} />
           </button>
-          <h1 className="text-white font-bold text-lg">Edit Property</h1>
+          <h1 className="text-white font-bold text-lg">{t('edit_property_title')}</h1>
         </div>
       </div>
 
@@ -189,7 +191,7 @@ export default function EditPropertyPage() {
 
         {/* Property Type */}
         <div className="card p-4">
-          <label className="label mb-3 block">Property Purpose *</label>
+          <label className="label mb-3 block">{t('property_purpose')}</label>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
@@ -201,8 +203,8 @@ export default function EditPropertyPage() {
               }`}
             >
               <Home size={28} />
-              <span className="font-semibold text-sm">Residential</span>
-              <span className="text-xs text-gray-400 text-center">Home / Flat / PG</span>
+              <span className="font-semibold text-sm">{t('residential_label')}</span>
+              <span className="text-xs text-gray-400 text-center">{t('residential_desc')}</span>
             </button>
 
             <button
@@ -215,19 +217,19 @@ export default function EditPropertyPage() {
               }`}
             >
               <Building2 size={28} />
-              <span className="font-semibold text-sm">Commercial</span>
-              <span className="text-xs text-gray-400 text-center">Shop / Office / Godown</span>
+              <span className="font-semibold text-sm">{t('commercial_label')}</span>
+              <span className="text-xs text-gray-400 text-center">{t('commercial_desc')}</span>
             </button>
           </div>
         </div>
 
         {/* Video */}
         <div className="card p-4">
-          <label className="label">Property Video</label>
+          <label className="label">{t('property_video')}</label>
           {!newVideoPreview && existingVideoUrl && (
             <div className="mb-3">
               <video src={existingVideoUrl} controls className="w-full rounded-xl max-h-48 object-cover" />
-              <p className="text-xs text-gray-400 mt-1 text-center">Current video</p>
+              <p className="text-xs text-gray-400 mt-1 text-center">{t('current_video')}</p>
             </div>
           )}
           {newVideoPreview ? (
@@ -236,7 +238,7 @@ export default function EditPropertyPage() {
               <button onClick={clearNewVideo} className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1">
                 <X size={14} />
               </button>
-              <div className="absolute bottom-2 left-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">New video</div>
+              <div className="absolute bottom-2 left-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">{t('new_video')}</div>
             </div>
           ) : (
             <button
@@ -244,14 +246,14 @@ export default function EditPropertyPage() {
               className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-400 hover:border-orange-400 hover:text-orange-400 transition-colors text-sm"
             >
               <Video size={18} />
-              {existingVideoUrl ? 'Replace video' : 'Upload video'}
+              {existingVideoUrl ? t('replace_video') : t('upload_video')}
             </button>
           )}
           <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
           {uploading && (
             <div className="mt-2">
               <div className="flex justify-between text-xs text-gray-500 mb-1">
-                <span>Uploading...</span><span>{uploadProgress}%</span>
+                <span>{t('uploading')}...</span><span>{uploadProgress}%</span>
               </div>
               <div className="bg-gray-200 rounded-full h-1.5">
                 <div className="bg-orange-500 h-1.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }} />
@@ -262,14 +264,14 @@ export default function EditPropertyPage() {
 
         {/* Location */}
         <div className="card p-4">
-          <label className="label mb-2 block">📍 Property Location <span className="text-gray-400 text-xs font-normal">(optional — for directions)</span></label>
+          <label className="label mb-2 block">{t('property_location')} <span className="text-gray-400 text-xs font-normal">{t('location_optional')}</span></label>
           {lat && lng ? (
             <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-3">
               <div>
-                <p className="text-green-700 font-semibold text-sm">✅ Location saved</p>
+                <p className="text-green-700 font-semibold text-sm">{t('location_saved')}</p>
                 <p className="text-green-600 text-xs">{lat.toFixed(5)}°N, {lng.toFixed(5)}°E</p>
               </div>
-              <button onClick={() => { setLat(null); setLng(null); }} className="text-red-400 text-xs">Remove</button>
+              <button onClick={() => { setLat(null); setLng(null); }} className="text-red-400 text-xs">{t('location_remove')}</button>
             </div>
           ) : (
             <button
@@ -278,7 +280,7 @@ export default function EditPropertyPage() {
               disabled={locLoading}
               className="w-full border-2 border-dashed border-gray-300 rounded-xl py-4 flex items-center justify-center gap-2 text-gray-500 hover:border-orange-400 hover:text-orange-500 transition-colors text-sm font-medium"
             >
-              {locLoading ? '⏳ Getting location...' : '📍 Use My Current Location'}
+              {locLoading ? t('getting_location') : t('use_my_location')}
             </button>
           )}
         </div>
@@ -286,27 +288,27 @@ export default function EditPropertyPage() {
         {/* Details */}
         <div className="card p-4 space-y-4">
           <div>
-            <label className="label">Property Title *</label>
+            <label className="label">{t('property_title')}</label>
             <input type="text" value={form.title} onChange={(e) => update('title', e.target.value)} className="input-field" />
           </div>
           <div>
-            <label className="label">Description</label>
+            <label className="label">{t('description')}</label>
             <textarea value={form.description} onChange={(e) => update('description', e.target.value)} rows={3} className="input-field resize-none" />
           </div>
           <div>
-            <label className="label">Monthly Rent (₹) *</label>
+            <label className="label">{t('monthly_rent')}</label>
             <input type="number" inputMode="numeric" value={form.rent} onChange={(e) => update('rent', e.target.value)} className="input-field" />
           </div>
           <div>
-            <label className="label">Location / Area *</label>
+            <label className="label">{t('location_area')}</label>
             <AreaPicker value={form.location} onChange={(v) => update('location', v)} />
           </div>
           <div>
-            <label className="label">Full Address * <span className="text-gray-400 text-xs font-normal">(shown after unlock)</span></label>
+            <label className="label">{t('full_address')} <span className="text-gray-400 text-xs font-normal">{t('full_address_hint')}</span></label>
             <textarea value={form.address} onChange={(e) => update('address', e.target.value)} rows={2} className="input-field resize-none" />
           </div>
           <div>
-            <label className="label">Contact Phone * <span className="text-gray-400 text-xs font-normal">(shown after unlock)</span></label>
+            <label className="label">{t('contact_phone')} <span className="text-gray-400 text-xs font-normal">{t('contact_phone_hint')}</span></label>
             <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-orange-400">
               <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium text-sm">+91</span>
               <input
@@ -327,8 +329,8 @@ export default function EditPropertyPage() {
 
         <button onClick={handleSubmit} disabled={saving} className="btn-primary flex items-center justify-center gap-2">
           {saving
-            ? <><LoadingSpinner size="sm" /> {uploading ? `Uploading ${uploadProgress}%...` : 'Saving...'}</>
-            : <><Save size={16} /> Save Changes</>
+            ? <><LoadingSpinner size="sm" /> {uploading ? `${t('uploading')} ${uploadProgress}%...` : t('saving')}</>
+            : <><Save size={16} /> {t('save_changes')}</>
           }
         </button>
 

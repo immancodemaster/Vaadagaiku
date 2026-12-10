@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Catamaran } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import SplashGate from '@/components/SplashGate';
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+// Inter has no Tamil letters; Catamaran (also the logo font) covers Tamil so weights match.
+const tamil = Catamaran({ subsets: ['tamil'], weight: ['400', '500', '600', '700', '800'], variable: '--font-tamil' });
 
 export const metadata: Metadata = {
   title: 'Vaadagaiku – Rent Simplified',
@@ -18,16 +20,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f97316',
+  themeColor: '#c2410c',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  // No maximumScale: people must be able to pinch-zoom (older owners, small text).
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ta">
-      <body className={inter.className}>
+      <body className={`${inter.variable} ${tamil.variable} font-sans`}>
         <AuthProvider>
           <LanguageProvider>
             <SplashGate />

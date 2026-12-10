@@ -37,21 +37,21 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           onClick={() => setType('residential')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-sm font-semibold transition-colors ${
             filters.propertyType === 'residential'
-              ? 'bg-orange-500 text-white border-orange-500'
+              ? 'bg-orange-700 text-white border-orange-700'
               : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'
           }`}
         >
-          <Home size={14} /> Home
+          <Home size={14} /> {t('residential')}
         </button>
         <button
           onClick={() => setType('commercial')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-sm font-semibold transition-colors ${
             filters.propertyType === 'commercial'
-              ? 'bg-blue-600 text-white border-blue-600'
-              : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'
+              ? 'bg-orange-700 text-white border-orange-700'
+              : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'
           }`}
         >
-          <Building2 size={14} /> Commercial
+          <Building2 size={14} /> {t('commercial')}
         </button>
       </div>
 
@@ -107,14 +107,14 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
         <div className="mt-2 flex gap-2">
           <input
             type="number"
-            placeholder="Min ₹"
+            placeholder={t('min_rent')}
             value={filters.minRent}
             onChange={(e) => onChange({ ...filters, minRent: e.target.value })}
             className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-gray-50"
           />
           <input
             type="number"
-            placeholder="Max ₹"
+            placeholder={t('max_rent')}
             value={filters.maxRent}
             onChange={(e) => onChange({ ...filters, maxRent: e.target.value })}
             className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-gray-50"

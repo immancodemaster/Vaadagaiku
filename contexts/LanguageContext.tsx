@@ -29,6 +29,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Screen readers and the browser's font choice follow the chosen language.
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
   const setLang = (l: Lang) => {
     setLangState(l);
     localStorage.setItem('lang', l);

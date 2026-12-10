@@ -47,7 +47,7 @@ export default function AddPropertyPage() {
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   const captureLocation = () => {
-    if (!navigator.geolocation) { setError('Geolocation not supported'); return; }
+    if (!navigator.geolocation) { setError(t('geo_unsupported')); return; }
     setLocLoading(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => { setLat(pos.coords.latitude); setLng(pos.coords.longitude); setLocLoading(false); },
@@ -60,7 +60,7 @@ export default function AddPropertyPage() {
   const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 100 * 1024 * 1024) { setError('Video must be under 100 MB'); return; }
+    if (file.size > 100 * 1024 * 1024) { setError(t('video_too_big')); return; }
     setError('');
 
     if (file.size > 15 * 1024 * 1024) {

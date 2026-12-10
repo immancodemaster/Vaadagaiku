@@ -68,7 +68,7 @@ export default function Navbar({ showAdd, onAdd }: NavbarProps) {
           <div className="flex items-center gap-2">
             <div className="text-right">
               <div className="text-white text-xs font-medium">{userProfile?.name}</div>
-              <div className="text-orange-200 text-xs capitalize">{userProfile?.role}</div>
+              <div className="text-orange-100 text-xs">{userProfile?.role === 'lender' ? t('owner') : userProfile?.role === 'admin' ? 'Admin' : t('tenant')}</div>
             </div>
             <button
               onClick={handleSignOut}
