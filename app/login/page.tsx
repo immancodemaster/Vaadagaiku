@@ -9,6 +9,7 @@ import { auth, db } from '@/lib/firebase';
 import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
+import { trackPixel } from '@/lib/pixel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import OwnerHelpCard from '@/components/OwnerHelpCard';
@@ -152,6 +153,7 @@ export default function LoginPage() {
         createdAt: serverTimestamp(),
       });
       await refreshProfile();
+      trackPixel('CompleteRegistration', { content_name: role === 'lender' ? 'owner' : 'tenant' });
       router.replace(role === 'lender' ? '/lender' : '/tenant');
     } catch {
       setError(t('failed_save'));

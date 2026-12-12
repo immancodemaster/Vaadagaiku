@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Phone, MapPin, Copy, Check, MessageCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { trackPixel } from '@/lib/pixel';
 
 interface Props {
   phone: string;
@@ -38,6 +39,7 @@ export default function ContactActions({ phone, address, title, size = 'sm' }: P
       <div className="grid grid-cols-2 gap-2">
         <a
           href={`tel:${phone.replace(/\s/g, '')}`}
+          onClick={() => trackPixel('Contact', { method: 'call' })}
           className={`flex items-center justify-center gap-2 bg-green-700 text-white ${pad} rounded-xl font-semibold text-sm active:bg-green-800`}
         >
           <Phone size={16} /> {t('call_owner')}
@@ -46,6 +48,7 @@ export default function ContactActions({ phone, address, title, size = 'sm' }: P
           href={`https://wa.me/${waNumber(phone)}?text=${waText}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackPixel('Contact', { method: 'whatsapp' })}
           className={`flex items-center justify-center gap-2 bg-white text-green-800 border-2 border-green-700 ${pad} rounded-xl font-semibold text-sm active:bg-green-50`}
         >
           <MessageCircle size={16} /> {t('whatsapp')}
