@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import AreaPicker from '@/components/AreaPicker';
+import MapLinkInput from '@/components/MapLinkInput';
 import { useRouter, useParams } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
@@ -283,6 +284,7 @@ export default function EditPropertyPage() {
               {locLoading ? t('getting_location') : t('use_my_location')}
             </button>
           )}
+          {!(lat && lng) && <MapLinkInput onResolved={(la, ln) => { setLat(la); setLng(ln); setError(''); }} />}
         </div>
 
         {/* Details */}

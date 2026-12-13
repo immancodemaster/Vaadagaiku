@@ -16,6 +16,7 @@ import { PropertyType } from '@/types';
 import { compressVideo } from '@/lib/compressVideo';
 import OwnerHelpCard from '@/components/OwnerHelpCard';
 import AreaPicker from '@/components/AreaPicker';
+import MapLinkInput from '@/components/MapLinkInput';
 import { parseLocation } from '@/lib/areas';
 
 export default function AddPropertyPage() {
@@ -244,6 +245,7 @@ export default function AddPropertyPage() {
               {locLoading ? t('getting_location') : t('use_my_location')}
             </button>
           )}
+          {!(lat && lng) && <MapLinkInput onResolved={(la, ln) => { setLat(la); setLng(ln); setError(''); }} />}
         </div>
 
         {/* Details */}
