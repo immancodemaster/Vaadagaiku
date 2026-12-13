@@ -4,16 +4,17 @@ import Link from 'next/link';
 
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { db, storage } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { contactRef } from '@/lib/contacts';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { ArrowLeft, Video, Upload, X, CheckCircle, Home, Building2 } from 'lucide-react';
 import { PropertyType } from '@/types';
-import { compressVideo } from '@/lib/compressVideo';
+import { compressVideo, videoDuration, MAX_VIDEO_SECONDS } from '@/lib/compressVideo';
+import { uploadToStorage, uploadPhotos, PhotoItem } from '@/lib/media';
+import PhotoPicker from '@/components/PhotoPicker';
 import OwnerHelpCard from '@/components/OwnerHelpCard';
 import AreaPicker from '@/components/AreaPicker';
 import MapLinkInput from '@/components/MapLinkInput';
@@ -38,6 +39,9 @@ export default function AddPropertyPage() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploading, setUploading]         = useState(false);
   const [compressing, setCompressing]     = useState(false);
+  const [compressPct, setCompressPct]     = useState(0);
+  const [photos, setPhotos]               = useState<PhotoItem[]>([]);
+  const [photoBusy, setPhotoBusy]         = useState(false);
   const [saving, setSaving]               = useState(false);
   const [error, setError]                 = useState('');
   const [success, setSuccess]             = useState(false);
@@ -62,25 +66,18 @@ export default function AddPropertyPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 100 * 1024 * 1024) { setError(t('video_too_big')); return; }
-    setError('');
-
-    if (file.size > 15 * 1024 * 1024) {
-      setCompressing(true);
-      try {
-        const compressed = await compressVideo(file);
-        setVideoFile(compressed);
-        setVideoPreview(URL.createObjectURL(compressed));
-      } catch {
-        // fallback: use original if compression fails
-        setVideoFile(file);
-        setVideoPreview(URL.createObjectURL(file));
-      } finally {
-        setCompressing(false);
-      }
-    } else {
-      setVideoFile(file);
-      setVideoPreview(URL.createObjectURL(file));
+    if ((await videoDuration(file)) > MAX_VIDEO_SECONDS + 1) {
+      setError(t('video_too_long'));
+      if (videoInputRef.current) videoInputRef.current.value = '';
+      return;
     }
+    setError('');
+    setCompressing(true); setCompressPct(0);
+    let out = file;
+    try { out = await compressVideo(file, setCompressPct); } catch { /* fallback: original file */ }
+    setVideoFile(out);
+    setVideoPreview(URL.createObjectURL(out));
+    setCompressing(false);
   };
 
   const clearVideo = () => {
@@ -109,17 +106,10 @@ export default function AddPropertyPage() {
     try {
       if (videoFile) {
         setUploading(true);
-        const storageRef = ref(storage, `properties/${firebaseUser.uid}/${Date.now()}_${videoFile.name}`);
-        await new Promise<void>((resolve, reject) => {
-          const task = uploadBytesResumable(storageRef, videoFile);
-          task.on('state_changed',
-            (snap) => setUploadProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
-            reject,
-            async () => { videoUrl = await getDownloadURL(task.snapshot.ref); resolve(); }
-          );
-        });
+        videoUrl = await uploadToStorage(`properties/${firebaseUser.uid}/${Date.now()}_video.mp4`, videoFile, setUploadProgress);
         setUploading(false);
       }
+      const photoUrls = photos.length ? await uploadPhotos(firebaseUser.uid, photos) : [];
       // Public listing + private contact written together (contact is hidden until a tenant unlocks).
       const propertyRef = doc(collection(db, 'properties'));
       const batch = writeBatch(db);
@@ -135,7 +125,7 @@ export default function AddPropertyPage() {
         ...(isAdmin ? { assisted: true } : {}),
         title: form.title.trim(), description: form.description.trim(),
         rent: Number(form.rent), location: form.location.trim(),
-        videoUrl, views: 0, likesCount: 0, savesCount: 0,
+        videoUrl, ...(photoUrls.length ? { photos: photoUrls } : {}), views: 0, likesCount: 0, savesCount: 0,
         featured: false, available: true, verified: false,
         createdAt: serverTimestamp(),
       });
@@ -192,13 +182,19 @@ export default function AddPropertyPage() {
           </div>
         </div>
 
+        {/* Photos */}
+        <div className="card p-4">
+          <label className="label mb-2 block">{t('property_photos')}</label>
+          <PhotoPicker value={photos} onChange={setPhotos} onBusy={setPhotoBusy} />
+        </div>
+
         {/* Video Upload */}
         <div className="card p-4">
           <label className="label">{t('property_video')}</label>
           {compressing ? (
             <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-4 flex items-center gap-3">
               <LoadingSpinner size="sm" />
-              <span className="text-brand-700 text-sm font-medium">{t('optimizing_video')}</span>
+              <span className="text-brand-700 text-sm font-medium">{t('optimizing_video')} {compressPct > 0 ? `${compressPct}%` : ''}</span>
             </div>
           ) : !videoPreview ? (
             <button onClick={() => videoInputRef.current?.click()}
@@ -302,7 +298,7 @@ export default function AddPropertyPage() {
 
         {error && <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm">{error}</div>}
 
-        <button onClick={handleSubmit} disabled={saving || compressing} className="btn-primary flex items-center justify-center gap-2">
+        <button onClick={handleSubmit} disabled={saving || compressing || photoBusy} className="btn-primary flex items-center justify-center gap-2">
           {saving
             ? <><LoadingSpinner size="sm" /> {uploading ? `${t('uploading')} ${uploadProgress}%...` : t('saving')}</>
             : <><Upload size={16} /> {t('publish_property')}</>

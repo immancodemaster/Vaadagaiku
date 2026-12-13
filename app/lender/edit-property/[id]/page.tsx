@@ -4,9 +4,11 @@ import { useState, useRef, useEffect } from 'react';
 import AreaPicker from '@/components/AreaPicker';
 import MapLinkInput from '@/components/MapLinkInput';
 import { useRouter, useParams } from 'next/navigation';
-import { db, storage } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { compressVideo, videoDuration, MAX_VIDEO_SECONDS } from '@/lib/compressVideo';
+import { uploadToStorage, uploadPhotos, PhotoItem } from '@/lib/media';
+import PhotoPicker from '@/components/PhotoPicker';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -33,6 +35,11 @@ export default function EditPropertyPage() {
   const [newVideoFile, setNewVideoFile] = useState<File | null>(null);
   const [newVideoPreview, setNewVideoPreview] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [compressing, setCompressing] = useState(false);
+  const [compressPct, setCompressPct] = useState(0);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [hadPhotos, setHadPhotos] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -75,6 +82,8 @@ export default function EditPropertyPage() {
         phone: contact?.phone ?? data.phone ?? '',
       });
       setExistingVideoUrl(data.videoUrl ?? '');
+      setPhotos((data.photos ?? []).map((url) => ({ url, preview: url })));
+      setHadPhotos(!!data.photos?.length);
       // GPS now lives in the private contact; old listings may still have it on the public doc.
       const gLat = contact?.lat ?? data.lat, gLng = contact?.lng ?? data.lng;
       if (gLat && gLng) { setLat(gLat); setLng(gLng); }
@@ -83,13 +92,22 @@ export default function EditPropertyPage() {
     load();
   }, [id, firebaseUser, router]);
 
-  const handleVideoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 100 * 1024 * 1024) { setError(t('video_too_big')); return; }
-    setNewVideoFile(file);
-    setNewVideoPreview(URL.createObjectURL(file));
+    if ((await videoDuration(file)) > MAX_VIDEO_SECONDS + 1) {
+      setError(t('video_too_long'));
+      if (videoInputRef.current) videoInputRef.current.value = '';
+      return;
+    }
     setError('');
+    setCompressing(true); setCompressPct(0);
+    let out = file;
+    try { out = await compressVideo(file, setCompressPct); } catch { /* fallback: original file */ }
+    setNewVideoFile(out);
+    setNewVideoPreview(URL.createObjectURL(out));
+    setCompressing(false);
   };
 
   const clearNewVideo = () => {
@@ -119,18 +137,10 @@ export default function EditPropertyPage() {
     try {
       if (newVideoFile) {
         setUploading(true);
-        const storageRef = ref(storage, `properties/${firebaseUser.uid}/${Date.now()}_${newVideoFile.name}`);
-        await new Promise<void>((resolve, reject) => {
-          const task = uploadBytesResumable(storageRef, newVideoFile);
-          task.on(
-            'state_changed',
-            (snap) => setUploadProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100)),
-            reject,
-            async () => { videoUrl = await getDownloadURL(task.snapshot.ref); resolve(); }
-          );
-        });
+        videoUrl = await uploadToStorage(`properties/${firebaseUser.uid}/${Date.now()}_video.mp4`, newVideoFile, setUploadProgress);
         setUploading(false);
       }
+      const photoUrls = await uploadPhotos(firebaseUser.uid, photos);
 
       await updateDoc(doc(db, 'properties', id), {
         propertyType,
@@ -139,6 +149,7 @@ export default function EditPropertyPage() {
         rent: Number(form.rent),
         location: form.location.trim(),
         videoUrl,
+        ...(photoUrls.length ? { photos: photoUrls } : hadPhotos ? { photos: deleteField() } : {}),
         // Remove any legacy public GPS; it is saved in the private contact below.
         lat: deleteField(),
         lng: deleteField(),
@@ -224,6 +235,12 @@ export default function EditPropertyPage() {
           </div>
         </div>
 
+        {/* Photos */}
+        <div className="card p-4">
+          <label className="label mb-2 block">{t('property_photos')}</label>
+          <PhotoPicker value={photos} onChange={setPhotos} onBusy={setPhotoBusy} />
+        </div>
+
         {/* Video */}
         <div className="card p-4">
           <label className="label">{t('property_video')}</label>
@@ -233,7 +250,12 @@ export default function EditPropertyPage() {
               <p className="text-xs text-gray-400 mt-1 text-center">{t('current_video')}</p>
             </div>
           )}
-          {newVideoPreview ? (
+          {compressing ? (
+            <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-4 flex items-center gap-3">
+              <LoadingSpinner size="sm" />
+              <span className="text-brand-700 text-sm font-medium">{t('optimizing_video')} {compressPct > 0 ? `${compressPct}%` : ''}</span>
+            </div>
+          ) : newVideoPreview ? (
             <div className="relative rounded-xl overflow-hidden mb-2">
               <video src={newVideoPreview} controls className="w-full rounded-xl max-h-48 object-cover" />
               <button onClick={clearNewVideo} className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1">
@@ -329,7 +351,7 @@ export default function EditPropertyPage() {
           <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm">{error}</div>
         )}
 
-        <button onClick={handleSubmit} disabled={saving} className="btn-primary flex items-center justify-center gap-2">
+        <button onClick={handleSubmit} disabled={saving || compressing || photoBusy} className="btn-primary flex items-center justify-center gap-2">
           {saving
             ? <><LoadingSpinner size="sm" /> {uploading ? `${t('uploading')} ${uploadProgress}%...` : t('saving')}</>
             : <><Save size={16} /> {t('save_changes')}</>

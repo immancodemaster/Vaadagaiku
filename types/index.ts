@@ -30,6 +30,7 @@ export interface Property {
   rent: number;
   location: string;
   videoUrl?: string;
+  photos?: string[];
   views: number;
   likesCount: number;
   savesCount: number;

@@ -149,10 +149,16 @@ export default function PropertyCard({
               onContextMenu={(e) => e.preventDefault()}
               className="absolute inset-0 w-full h-full object-cover"
             />
+          ) : property.photos?.length ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={property.photos[0]} alt={property.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-gray-200">
               <typeConfig.Icon size={32} className="text-gray-300" />
             </div>
+          )}
+          {!!property.photos?.length && (
+            <div className="absolute top-9 right-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">📷 {property.photos.length}</div>
           )}
 
           {/* Type badge */}

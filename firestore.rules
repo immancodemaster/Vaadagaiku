@@ -20,7 +20,7 @@ service cloud.firestore {
     // Fields a listing may contain (mass-assignment allowlist). lat/lng/phone/address are legacy-only.
     function listingFields() {
       return ['userId', 'lenderName', 'propertyType', 'assisted', 'title', 'description', 'rent', 'location',
-              'videoUrl', 'views', 'likesCount', 'savesCount', 'featured', 'available', 'verified',
+              'videoUrl', 'photos', 'views', 'likesCount', 'savesCount', 'featured', 'available', 'verified',
               'createdAt', 'updatedAt'];
     }
     // Basic shape checks for the owner-editable fields.
@@ -30,7 +30,8 @@ service cloud.firestore {
         && d.rent is number && d.rent > 0 && d.rent <= 10000000
         && d.location is string && d.location.size() <= 200
         && d.propertyType in ['residential', 'commercial']
-        && d.get('videoUrl', '') is string && d.get('videoUrl', '').size() <= 2000;
+        && d.get('videoUrl', '') is string && d.get('videoUrl', '').size() <= 2000
+        && d.get('photos', []) is list && d.get('photos', []).size() <= 6;
     }
     // A key may be removed but never added or changed (used to move legacy fields off public docs).
     function onlyRemoved(k) { return !(k in changed()) || !(k in request.resource.data); }
@@ -76,7 +77,7 @@ service cloud.firestore {
       // `featured` is admin-only for now; later it becomes the paid ₹99 Boost.
       // GPS (lat/lng) is private — it pinpoints the house — so it lives in private/contact.
       allow update: if signedIn() && resource.data.userId == uid()
-        && changed().hasOnly(['propertyType', 'title', 'description', 'rent', 'location', 'videoUrl',
+        && changed().hasOnly(['propertyType', 'title', 'description', 'rent', 'location', 'videoUrl', 'photos',
                               'available', 'updatedAt', 'lat', 'lng'])
         && onlyRemoved('lat') && onlyRemoved('lng')
         && validListing(request.resource.data);

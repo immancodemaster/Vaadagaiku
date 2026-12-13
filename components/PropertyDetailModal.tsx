@@ -97,6 +97,9 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
                 onContextMenu={(e) => e.preventDefault()}
                 className="absolute inset-0 w-full h-full object-cover"
               />
+            ) : property.photos?.length ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={property.photos[0]} alt={property.title} className="absolute inset-0 w-full h-full object-cover" />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-gray-200">
                 <typeConfig.Icon size={40} className="text-gray-300" />
@@ -114,6 +117,17 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               <Eye size={10} /> {property.views ?? 0}
             </div>
           </div>
+
+          {!!property.photos?.length && (property.videoUrl || property.photos.length > 1) && (
+            <div className="flex gap-2 overflow-x-auto snap-x px-4 pt-3">
+              {property.photos.map((src, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="snap-start flex-shrink-0">
+                  <img src={src} alt={`${property.title} ${i + 1}`} loading="lazy" className="h-28 w-40 object-cover rounded-xl" />
+                </a>
+              ))}
+            </div>
+          )}
 
           <div className="px-4 py-4">
             {/* Title + Rent */}
