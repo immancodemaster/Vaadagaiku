@@ -92,6 +92,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               <video
                 ref={videoRef}
                 src={property.videoUrl}
+                poster={property.photos?.[0]}
                 controls muted playsInline
                 controlsList="nodownload"
                 onContextMenu={(e) => e.preventDefault()}

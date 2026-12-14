@@ -144,6 +144,7 @@ export default function PropertyCard({
             <video
               ref={videoRef}
               src={property.videoUrl}
+              poster={property.photos?.[0]}
               muted loop playsInline preload="metadata"
               controlsList="nodownload"
               onContextMenu={(e) => e.preventDefault()}

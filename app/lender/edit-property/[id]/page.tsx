@@ -7,7 +7,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, updateDoc, serverTimestamp, deleteField } from 'firebase/firestore';
 import { compressVideo, videoDuration, MAX_VIDEO_SECONDS } from '@/lib/compressVideo';
-import { uploadToStorage, uploadPhotos, PhotoItem } from '@/lib/media';
+import { uploadToStorage, uploadPhotos, videoFrame, PhotoItem } from '@/lib/media';
 import PhotoPicker from '@/components/PhotoPicker';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -107,6 +107,9 @@ export default function EditPropertyPage() {
     try { out = await compressVideo(file, setCompressPct); } catch { /* fallback: original file */ }
     setNewVideoFile(out);
     setNewVideoPreview(URL.createObjectURL(out));
+    // No photos yet: use a frame from the video as the cover picture (owner can remove it).
+    const cover = await videoFrame(out).catch(() => null);
+    if (cover) setPhotos((p) => (p.length ? p : [{ file: cover, preview: URL.createObjectURL(cover) }]));
     setCompressing(false);
   };
 

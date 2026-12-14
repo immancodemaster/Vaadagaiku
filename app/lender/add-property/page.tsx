@@ -13,7 +13,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { ArrowLeft, Video, Upload, X, CheckCircle, Home, Building2 } from 'lucide-react';
 import { PropertyType } from '@/types';
 import { compressVideo, videoDuration, MAX_VIDEO_SECONDS } from '@/lib/compressVideo';
-import { uploadToStorage, uploadPhotos, PhotoItem } from '@/lib/media';
+import { uploadToStorage, uploadPhotos, videoFrame, PhotoItem } from '@/lib/media';
 import PhotoPicker from '@/components/PhotoPicker';
 import OwnerHelpCard from '@/components/OwnerHelpCard';
 import AreaPicker from '@/components/AreaPicker';
@@ -77,6 +77,9 @@ export default function AddPropertyPage() {
     try { out = await compressVideo(file, setCompressPct); } catch { /* fallback: original file */ }
     setVideoFile(out);
     setVideoPreview(URL.createObjectURL(out));
+    // No photos yet: use a frame from the video as the cover picture (owner can remove it).
+    const cover = await videoFrame(out).catch(() => null);
+    if (cover) setPhotos((p) => (p.length ? p : [{ file: cover, preview: URL.createObjectURL(cover) }]));
     setCompressing(false);
   };
 

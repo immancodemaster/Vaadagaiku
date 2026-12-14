@@ -37,6 +37,34 @@ export function uploadToStorage(path: string, file: File, onProgress?: (percent:
 
 export type PhotoItem = { url?: string; file?: File; preview: string };
 
+// Grabs one frame (about 1 s in) from a video as a JPEG, used as the listing's
+// cover picture when the owner adds no photos. Returns null if the browser can't read it.
+export function videoFrame(file: File): Promise<File | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const done = (f: File | null) => { URL.revokeObjectURL(url); resolve(f); };
+    const timer = setTimeout(() => done(null), 15000);
+    v.onerror = () => { clearTimeout(timer); done(null); };
+    v.onloadedmetadata = () => {
+      const d = isFinite(v.duration) ? v.duration : 0;
+      v.currentTime = d > 0 ? Math.min(1, d / 2) : 0;
+    };
+    v.onseeked = () => {
+      clearTimeout(timer);
+      if (!v.videoWidth) return done(null);
+      const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(v.videoWidth, v.videoHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(v.videoWidth * scale);
+      canvas.height = Math.round(v.videoHeight * scale);
+      canvas.getContext('2d')!.drawImage(v, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((b) => done(b ? new File([b], 'cover.jpg', { type: 'image/jpeg' }) : null), 'image/jpeg', PHOTO_QUALITY);
+    };
+    v.src = url;
+  });
+}
+
 // Uploads new photos (keeps existing URLs) and returns the final URL list in order.
 export async function uploadPhotos(uid: string, items: PhotoItem[]): Promise<string[]> {
   const stamp = Date.now();
