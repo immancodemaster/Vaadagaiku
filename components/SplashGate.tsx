@@ -3,10 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { Lang } from '@/lib/translations';
+import { Kavivanar } from 'next/font/google';
+
+// Hand-written Tamil + Latin letters, like a marker on a paper TO LET board.
+const hand = Kavivanar({ subsets: ['tamil', 'latin'], weight: '400', display: 'block' });
 
 type Phase = 'splash' | 'language' | 'done';
 
-const SPLASH_MS = 1600;
+const SPLASH_MS = 2000;
 const FADE_MS = 300;
 const SESSION_KEY = 'vaadagaiku_splash_seen';
 
@@ -58,9 +62,31 @@ export default function SplashGate() {
       >
         <div className="flex flex-col items-center splash-pop">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark.svg" alt="வாடகைக்கு" className="w-48 h-48" />
-          <div className="text-white font-bold text-2xl mt-2 tracking-wide">வாடகைக்கு</div>
-          <div className="text-brand-100 text-sm mt-1">Vaadagaiku</div>
+          <img src="/logo-mark.svg" alt="வாடகைக்கு" className="w-32 h-32" />
+          <div className="text-white font-bold text-2xl mt-1 tracking-wide">வாடகைக்கு</div>
+          <div className="text-brand-100 text-sm mt-0.5">Vaadagaiku</div>
+        </div>
+
+        {/* The TO LET board people hang on gates across Tamil Nadu */}
+        <div className="mt-8 w-64 flex flex-col items-center" aria-hidden="true">
+          {/* gate rod */}
+          <div className="w-full h-2.5 rounded-full bg-gradient-to-b from-stone-600 to-stone-800 shadow" />
+          <div className="board-swing flex flex-col items-center">
+            {/* string tied to the rod */}
+            <svg width="96" height="34" viewBox="0 0 96 34" className="-mt-0.5">
+              <path d="M48 2 L14 32 M48 2 L82 32" stroke="#e7e2d4" strokeWidth="1.6" fill="none" />
+              <circle cx="48" cy="3" r="3" fill="#57534e" />
+            </svg>
+            <div
+              className="relative -mt-1.5 bg-[#fbf8ef] rounded-[3px] px-7 pt-4 pb-3 shadow-lg text-center"
+              style={{ transform: 'rotate(-2deg)', boxShadow: '0 8px 18px rgba(0,0,0,0.25)' }}
+            >
+              <span className="absolute left-3 top-1.5 w-2 h-2 rounded-full bg-stone-400" />
+              <span className="absolute right-3 top-1.5 w-2 h-2 rounded-full bg-stone-400" />
+              <div className={`${hand.className} text-[44px] leading-none text-[#1e2a4a] tracking-wider`}>TO LET</div>
+              <div className={`${hand.className} text-2xl leading-tight text-[#b42318] mt-1`}>வாடகைக்கு</div>
+            </div>
+          </div>
         </div>
       </div>
     );
