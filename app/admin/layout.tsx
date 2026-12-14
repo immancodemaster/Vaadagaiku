@@ -38,7 +38,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    // The root layout caps every page at phone width (max-w-md). The admin panel
+    // breaks out of that box so the sidebar and tables use the whole screen on a laptop.
+    <div className="fixed inset-0 z-30 overflow-y-auto bg-gray-100">
 
       {/* ── Desktop sidebar ── */}
       <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-56 bg-gray-900 text-white flex-col">
