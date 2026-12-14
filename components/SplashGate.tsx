@@ -84,7 +84,7 @@ export default function SplashGate() {
               <span className="absolute left-3 top-1.5 w-2 h-2 rounded-full bg-stone-400" />
               <span className="absolute right-3 top-1.5 w-2 h-2 rounded-full bg-stone-400" />
               <div className={`${hand.className} text-[44px] leading-none text-[#1e2a4a] tracking-wider`}>TO LET</div>
-              <div className={`${hand.className} text-2xl leading-tight text-[#b42318] mt-1`}>வாடகைக்கு</div>
+              <div className={`${hand.className} text-xl leading-tight text-[#b42318] mt-1`}>வாடகைக்கு விடப்படும்</div>
             </div>
           </div>
         </div>
