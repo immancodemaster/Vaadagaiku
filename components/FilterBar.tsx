@@ -78,11 +78,11 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           list={filters.town ? `filter-areas-${filters.town}` : undefined}
           value={filters.location}
           onChange={(e) => onChange({ ...filters, location: e.target.value })}
-          className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
+          className="flex-1 min-w-0 w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
         />
         <button
           onClick={() => setOpen(!open)}
-          className={`flex items-center gap-1 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${
+          className={`shrink-0 flex items-center gap-1 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${
             filters.minRent || filters.maxRent
               ? 'bg-brand-500 text-white border-brand-500'
               : 'border-gray-200 text-gray-600 bg-white'
@@ -91,7 +91,7 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           <SlidersHorizontal size={14} /> ₹
         </button>
         {hasFilters && (
-          <button onClick={clear} className="px-3 py-2 rounded-xl border border-red-200 text-red-400 bg-white text-sm">
+          <button onClick={clear} className="shrink-0 px-3 py-2 rounded-xl border border-red-200 text-red-400 bg-white text-sm">
             <X size={14} />
           </button>
         )}
@@ -107,17 +107,19 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
         <div className="mt-2 flex gap-2">
           <input
             type="number"
+            inputMode="numeric"
             placeholder={t('min_rent')}
             value={filters.minRent}
             onChange={(e) => onChange({ ...filters, minRent: e.target.value })}
-            className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
+            className="flex-1 min-w-0 w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
           />
           <input
             type="number"
+            inputMode="numeric"
             placeholder={t('max_rent')}
             value={filters.maxRent}
             onChange={(e) => onChange({ ...filters, maxRent: e.target.value })}
-            className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
+            className="flex-1 min-w-0 w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 bg-gray-50"
           />
         </div>
       )}

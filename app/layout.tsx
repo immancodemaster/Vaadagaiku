@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LanguageProvider>
             <SplashGate />
             <MetaPixel />
-            <main className="min-h-screen max-w-md mx-auto bg-white shadow-sm">
+            <main className="min-h-screen max-w-md mx-auto bg-white shadow-sm overflow-x-clip">
               {children}
             </main>
           </LanguageProvider>
