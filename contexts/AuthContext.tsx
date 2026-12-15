@@ -27,7 +27,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadProfile = async (uid: string) => {
     try {
-      const snap = await getDoc(doc(db, 'users', uid));
+      // Time-limit only the profile read. Login state itself comes from the device
+      // (IndexedDB) and always arrives, so we never guess "logged out" on a timer.
+      const snap = await Promise.race([
+        getDoc(doc(db, 'users', uid)),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error('profile timeout')), 8000)),
+      ]);
       if (snap.exists()) {
         setUserProfile({ id: snap.id, ...snap.data() } as UserProfile);
       } else {
@@ -43,11 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    // Fallback: if Firebase takes too long, stop showing spinner
-    const timeout = setTimeout(() => setLoading(false), 8000);
-
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      clearTimeout(timeout);
       setFirebaseUser(user);
       if (user) {
         await loadProfile(user.uid);
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     });
 
-    return () => { clearTimeout(timeout); unsubscribe(); };
+    return () => unsubscribe();
   }, []);
 
   return (

@@ -51,6 +51,26 @@ export default function LoginPage() {
     if (r === 'tenant' || r === 'lender') { setRole(r); setStep('phone'); }
   }, []);
 
+  // Already verified the phone earlier but left before saving a name: finish signup
+  // without a new OTP (each OTP SMS costs money).
+  useEffect(() => {
+    if (authLoading || !firebaseUser || userProfile) return;
+    if (step === 'phone' && role) setStep('name');
+  }, [authLoading, firebaseUser, userProfile, step, role]);
+
+  // Cheap guard against repeated SMS: at most 3 OTPs per number per hour on this device.
+  const OTP_LIMIT = 3;
+  const otpSendsKey = (digits: string) => `vg_otp_sends_${digits}`;
+  const recentSends = (digits: string): number[] => {
+    try {
+      const list: number[] = JSON.parse(localStorage.getItem(otpSendsKey(digits)) || '[]');
+      return list.filter((ts) => Date.now() - ts < 60 * 60 * 1000);
+    } catch { return []; }
+  };
+  const noteSend = (digits: string) => {
+    try { localStorage.setItem(otpSendsKey(digits), JSON.stringify([...recentSends(digits), Date.now()])); } catch {}
+  };
+
   useEffect(() => {
     if (countdown > 0) {
       const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
@@ -82,18 +102,21 @@ export default function LoginPage() {
   };
 
   // Instagram / Facebook in-app browsers sometimes block the OTP check.
-  const inAppBrowser = () => /Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent);
+  const inAppBrowser = () => typeof navigator !== 'undefined' && /Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent);
 
   const sendOtp = async () => {
     setError('');
     const digits = phone.replace(/\D/g, '');
     if (digits.length !== 10) { setError(t('valid_phone')); return; }
+    if (firebaseUser && !userProfile) { setStep('name'); return; }
+    if (recentSends(digits).length >= OTP_LIMIT) { setError(t('err_otp_limit')); return; }
     setLoading(true);
     try {
       if (auth.currentUser) await signOut(auth);
       resetRecaptcha();
       const verifier = getRecaptcha();
       const result = await signInWithPhoneNumber(auth, `+91${digits}`, verifier);
+      noteSend(digits);
       confirmationRef.current = result;
       setStep('otp');
       setCountdown(30);
@@ -146,6 +169,8 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
     try {
+      const existing = await getDoc(doc(db, 'users', firebaseUser.uid));
+      if (existing.exists()) { await refreshProfile(); return; } // AuthContext redirects
       await setDoc(doc(db, 'users', firebaseUser.uid), {
         name: name.trim(),
         phone: firebaseUser.phoneNumber ?? '',
@@ -211,7 +236,7 @@ export default function LoginPage() {
             </div>
 
             <button
-              onClick={() => { if (!role) { setError(t('select_role')); return; } setError(''); setStep('phone'); }}
+              onClick={() => { if (!role) { setError(t('select_role')); return; } setError(''); setStep(firebaseUser && !userProfile ? 'name' : 'phone'); }}
               className="btn-primary flex items-center justify-center gap-2"
             >
               {t('continue_btn')} <ArrowRight size={16} />
@@ -231,6 +256,20 @@ export default function LoginPage() {
               {role === 'tenant' ? t('find_your_home') : t('list_your_property')}
             </h2>
             <p className="text-gray-500 text-sm mb-6">{t('sign_in_mobile')}</p>
+
+            {inAppBrowser() && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-4">
+                <p className="text-amber-800 text-sm">{t('inapp_login_note')}</p>
+                {/Android/i.test(navigator.userAgent) && (
+                  <a
+                    href={`intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`}
+                    className="inline-block mt-2 text-sm font-semibold text-brand-600 underline"
+                  >
+                    {t('open_in_chrome')}
+                  </a>
+                )}
+              </div>
+            )}
 
             <label className="label">{t('mobile_number')}</label>
             <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-brand-400 mb-4">
