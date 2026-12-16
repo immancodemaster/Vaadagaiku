@@ -21,7 +21,7 @@ service cloud.firestore {
     function listingFields() {
       return ['userId', 'lenderName', 'propertyType', 'assisted', 'title', 'description', 'rent', 'location',
               'videoUrl', 'photos', 'views', 'likesCount', 'savesCount', 'featured', 'available', 'verified',
-              'createdAt', 'updatedAt'];
+              'createdAt', 'updatedAt', 'details'];
     }
     // Basic shape checks for the owner-editable fields.
     function validListing(d) {
@@ -31,7 +31,20 @@ service cloud.firestore {
         && d.location is string && d.location.size() <= 200
         && d.propertyType in ['residential', 'commercial']
         && d.get('videoUrl', '') is string && d.get('videoUrl', '').size() <= 2000
-        && d.get('photos', []) is list && d.get('photos', []).size() <= 6;
+        && d.get('photos', []) is list && d.get('photos', []).size() <= 6
+        && validDetails(d.get('details', {}));
+    }
+    // Optional local rent details (see lib/rentDetails.ts).
+    function validDetails(x) {
+      return x is map
+        && x.keys().hasOnly(['tenants', 'bhk', 'advance', 'water', 'eb', 'food', 'parking'])
+        && (!('tenants' in x) || x.tenants in ['family', 'bachelor_men', 'bachelor_women', 'any'])
+        && (!('bhk' in x) || x.bhk in ['1', '2', '3', '4+'])
+        && (!('advance' in x) || (x.advance is number && x.advance > 0 && x.advance <= 10000000))
+        && (!('water' in x) || x.water in ['corporation', 'borewell', 'both'])
+        && (!('eb' in x) || x.eb in ['separate', 'shared'])
+        && (!('food' in x) || x.food in ['veg_only', 'any'])
+        && (!('parking' in x) || x.parking in ['none', 'bike', 'car']);
     }
     // A key may be removed but never added or changed (used to move legacy fields off public docs).
     function onlyRemoved(k) { return !(k in changed()) || !(k in request.resource.data); }
@@ -78,7 +91,7 @@ service cloud.firestore {
       // GPS (lat/lng) is private — it pinpoints the house — so it lives in private/contact.
       allow update: if signedIn() && resource.data.userId == uid()
         && changed().hasOnly(['propertyType', 'title', 'description', 'rent', 'location', 'videoUrl', 'photos',
-                              'available', 'updatedAt', 'lat', 'lng'])
+                              'available', 'updatedAt', 'lat', 'lng', 'details'])
         && onlyRemoved('lat') && onlyRemoved('lng')
         && validListing(request.resource.data);
 

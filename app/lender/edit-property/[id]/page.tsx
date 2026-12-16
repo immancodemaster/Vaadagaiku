@@ -11,6 +11,8 @@ import { uploadToStorage, uploadPhotos, videoFrame, PhotoItem } from '@/lib/medi
 import PhotoPicker from '@/components/PhotoPicker';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import RentDetailsPicker from '@/components/RentDetailsPicker';
+import { RentDetails, cleanDetails } from '@/lib/rentDetails';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { ArrowLeft, Video, X, CheckCircle, Save, Home, Building2 } from 'lucide-react';
 import { Property, PropertyType } from '@/types';
@@ -23,6 +25,7 @@ export default function EditPropertyPage() {
   const router = useRouter();
 
   const [propertyType, setPropertyType] = useState<PropertyType>('residential');
+  const [details, setDetails] = useState<RentDetails>({});
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -72,6 +75,7 @@ export default function EditPropertyPage() {
       const data = snap.data() as Property;
       const contact = await getContact(id);
       setPropertyType(data.propertyType ?? 'residential');
+      setDetails(data.details ?? {});
       setForm({
         title: data.title,
         description: data.description ?? '',
@@ -151,6 +155,7 @@ export default function EditPropertyPage() {
         description: form.description.trim(),
         rent: Number(form.rent),
         location: form.location.trim(),
+        ...(() => { const d = cleanDetails(details, propertyType); return { details: Object.keys(d).length ? d : deleteField() }; })(),
         videoUrl,
         ...(photoUrls.length ? { photos: photoUrls } : hadPhotos ? { photos: deleteField() } : {}),
         // Remove any legacy public GPS; it is saved in the private contact below.
@@ -330,6 +335,7 @@ export default function EditPropertyPage() {
             <label className="label">{t('location_area')}</label>
             <AreaPicker value={form.location} onChange={(v) => update('location', v)} />
           </div>
+          <RentDetailsPicker value={details} onChange={setDetails} propertyType={propertyType} />
           <div>
             <label className="label">{t('full_address')} <span className="text-gray-400 text-xs font-normal">{t('full_address_hint')}</span></label>
             <textarea value={form.address} onChange={(e) => update('address', e.target.value)} rows={2} className="input-field resize-none" />

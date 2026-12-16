@@ -14,6 +14,7 @@ import { Property } from '@/types';
 import AppTour from '@/components/AppTour';
 import Navbar from '@/components/Navbar';
 import FilterBar from '@/components/FilterBar';
+import { EMPTY_DETAIL_FILTERS, DetailFilters, matchesDetails } from '@/lib/rentDetails';
 import PropertyCard from '@/components/PropertyCard';
 import PropertyDetailModal from '@/components/PropertyDetailModal';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -33,6 +34,8 @@ export default function TenantPage() {
   const [loadingProps, setLoadingProps] = useState(true);
   const [selected, setSelected]         = useState<Property | null>(null);
   const [filters, setFilters] = useState({ town: '' as TownId | '', location: '', minRent: '', maxRent: '', propertyType: '' as '' | 'residential' | 'commercial' });
+
+  const [detailFilters, setDetailFilters] = useState<DetailFilters>(EMPTY_DETAIL_FILTERS);
 
   useEffect(() => {
     // Guests may browse; they are asked to log in only when they contact an owner.
@@ -94,7 +97,7 @@ export default function TenantPage() {
     const minMatch  = !filters.minRent      || p.rent >= Number(filters.minRent);
     const maxMatch  = !filters.maxRent      || p.rent <= Number(filters.maxRent);
     const typeMatch = !filters.propertyType || p.propertyType === filters.propertyType;
-    return townMatch && locMatch && minMatch && maxMatch && typeMatch;
+    return townMatch && locMatch && minMatch && maxMatch && typeMatch && matchesDetails(p.details, detailFilters);
   });
 
   if (authLoading || loadingProps) {
@@ -136,7 +139,7 @@ export default function TenantPage() {
       </div>
       )}
 
-      <FilterBar filters={filters} onChange={setFilters} />
+      <FilterBar filters={filters} onChange={setFilters} details={detailFilters} onDetailsChange={setDetailFilters} />
 
       <div className="px-4 pt-4 pb-20">
         {filtered.length === 0 ? (

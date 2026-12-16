@@ -68,6 +68,11 @@ await t('lender cannot create with fake views', assertFails(setDoc(doc(L, 'prope
 await t('lender cannot add GPS to public doc later', assertFails(updateDoc(doc(L, 'properties/p1'), { lat: 10.78, lng: 79.13 })));
 await t('lender cannot inflate own views', assertFails(updateDoc(doc(L, 'properties/p1'), { title: 'x', views: 9999 })));
 await t('lender can remove legacy GPS', assertSucceeds(updateDoc(doc(L, 'properties/pgps'), { lat: deleteField(), lng: deleteField() })));
+await t('lender can add rent details', assertSucceeds(updateDoc(doc(L, 'properties/p1'), { details: { tenants: 'family', bhk: '2', advance: 20000, water: 'both', eb: 'separate', food: 'any', parking: 'bike' } })));
+await t('lender cannot add unknown detail key', assertFails(updateDoc(doc(L, 'properties/p1'), { details: { pets: 'yes' } })));
+await t('lender cannot add bad detail value', assertFails(updateDoc(doc(L, 'properties/p1'), { details: { bhk: '9' } })));
+await t('lender cannot add text advance', assertFails(updateDoc(doc(L, 'properties/p1'), { details: { advance: 'lots' } })));
+await t('lender can clear rent details', assertSucceeds(updateDoc(doc(L, 'properties/p1'), { details: deleteField() })));
 const ab = writeBatch(A);
 ab.set(doc(A, 'properties/pa'), { userId: 'admin1', title: 'Assisted', rent: 5000, location: 'Thanjavur', propertyType: 'residential', verified: false, views: 0, assisted: true });
 ab.set(doc(A, 'properties/pa/private/contact'), { phone: '9', address: 'x', ownerName: 'Paati' });

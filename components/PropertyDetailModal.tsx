@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { MapPin, X, Star, Eye, Home, Building2, Lock } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { detailRows } from '@/lib/rentDetails';
 import ContactActions from './ContactActions';
 import PaymentModal from './PaymentModal';
 
@@ -28,7 +29,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showPayModal, setShowPayModal] = useState(false);
   const { firebaseUser } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const handleContact = () => (firebaseUser ? setShowPayModal(true) : router.push('/login?role=tenant'));
 
@@ -153,6 +154,18 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               {isLiked && <span className="text-brand-600 font-medium">{t('you_liked')}</span>}
               {isSaved && <span className="text-red-500 font-medium">{t('you_saved')}</span>}
             </div>
+
+            {/* Local rent details */}
+            {detailRows(property.details, lang).length > 0 && (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 mb-4 text-sm">
+                {detailRows(property.details, lang).map((r) => (
+                  <div key={r.label} className="flex justify-between gap-2 border-b border-gray-100 py-1">
+                    <span className="text-gray-500">{r.label}</span>
+                    <span className="text-gray-800 font-medium text-right">{r.value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Description */}
             {property.description && (

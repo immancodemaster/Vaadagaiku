@@ -37,6 +37,8 @@ export interface Property {
   featured: boolean;
   available: boolean;
   verified: boolean;
+  /** Optional local rent details (who can stay, BHK, advance, water, EB, food, parking). */
+  details?: import('@/lib/rentDetails').RentDetails;
   lat?: number;
   lng?: number;
   createdAt?: FsTime;

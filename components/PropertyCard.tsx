@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { MapPin, Phone, Eye, Lock, Star, ChevronDown, ChevronUp, Home, Building2 } from 'lucide-react';
 import ContactActions from './ContactActions';
+import { detailBadges } from '@/lib/rentDetails';
 import PaymentModal from './PaymentModal';
 
 interface Props {
@@ -41,7 +42,7 @@ export default function PropertyCard({
   const lastTapRef  = useRef(0);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { firebaseUser } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const goLogin = () => router.push('/login?role=tenant');
 
@@ -251,6 +252,13 @@ export default function PropertyCard({
             <MapPin size={14} className="flex-shrink-0 mt-0.5" />
             <span>{property.location}</span>
           </div>
+          {detailBadges(property.details, lang).length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {detailBadges(property.details, lang).map((b) => (
+                <span key={b} className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-medium">{b}</span>
+              ))}
+            </div>
+          )}
 
           {property.description && (
             <div className="mb-3">
