@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vaadagaiku</string>
+    <string name="title_activity_main">Vaadagaiku</string>
+    <string name="package_name">com.vaadagaiku.app</string>
+    <string name="custom_url_scheme">com.vaadagaiku.app</string>
+</resources>

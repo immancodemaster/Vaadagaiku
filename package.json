@@ -8,9 +8,13 @@
     "start": "next start",
     "lint": "next lint",
     "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project vaadagaiku-test \"node tests/firestore.rules.test.mjs\"",
-    "migrate:contacts": "node scripts/migrate-contacts.mjs"
+    "migrate:contacts": "node scripts/migrate-contacts.mjs",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "axios": "^1.6.0",
@@ -23,6 +27,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "@firebase/rules-unit-testing": "^5.0.2",
     "@tailwindcss/forms": "^0.5.7",
     "@types/node": "^20",
