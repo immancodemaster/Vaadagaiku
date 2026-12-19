@@ -13,14 +13,14 @@ import { trackPixel } from '@/lib/pixel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import OwnerHelpCard from '@/components/OwnerHelpCard';
-import { ArrowRight, RefreshCw, Home, Search, User } from 'lucide-react';
+import { ArrowRight, RefreshCw, Home, Search, User, Users } from 'lucide-react';
 
 declare global {
   interface Window { recaptchaVerifier: RecaptchaVerifier | null; }
 }
 
 type Step = 'role' | 'phone' | 'otp' | 'name';
-type Role = 'tenant' | 'lender';
+type Role = 'tenant' | 'lender' | 'mediator';
 
 export default function LoginPage() {
   const [step, setStep]           = useState<Step>('role');
@@ -41,6 +41,7 @@ export default function LoginPage() {
     if (!authLoading && firebaseUser && userProfile) {
       if (userProfile.role === 'admin') router.replace('/admin');
       else if (userProfile.role === 'lender') router.replace('/lender');
+      else if (userProfile.role === 'mediator') router.replace('/mediator');
       else router.replace('/tenant');
     }
   }, [authLoading, firebaseUser, userProfile, router]);
@@ -48,7 +49,7 @@ export default function LoginPage() {
   // Coming from "Contact owner" (/login?role=tenant): skip the role step.
   useEffect(() => {
     const r = new URLSearchParams(window.location.search).get('role');
-    if (r === 'tenant' || r === 'lender') { setRole(r); setStep('phone'); }
+    if (r === 'tenant' || r === 'lender' || r === 'mediator') { setRole(r); setStep('phone'); }
   }, []);
 
   // Already verified the phone earlier but left before saving a name: finish signup
@@ -178,8 +179,8 @@ export default function LoginPage() {
         createdAt: serverTimestamp(),
       });
       await refreshProfile();
-      trackPixel('CompleteRegistration', { content_name: role === 'lender' ? 'owner' : 'tenant' });
-      router.replace(role === 'lender' ? '/lender' : '/tenant');
+      trackPixel('CompleteRegistration', { content_name: role === 'lender' ? 'owner' : role === 'mediator' ? 'mediator' : 'tenant' });
+      router.replace(role === 'lender' ? '/lender' : role === 'mediator' ? '/mediator' : '/tenant');
     } catch {
       setError(t('failed_save'));
     } finally {
@@ -232,6 +233,19 @@ export default function LoginPage() {
                 <Home size={36} />
                 <span className="font-bold text-sm">{t('owner')}</span>
                 <span className="text-xs text-gray-400 text-center leading-tight">{t('owner_desc')}</span>
+              </button>
+
+              <button
+                onClick={() => setRole('mediator')}
+                className={`col-span-2 flex items-center justify-center py-3 rounded-2xl border-2 transition-all gap-3 ${
+                  role === 'mediator'
+                    ? 'border-brand-500 bg-brand-50 text-brand-600'
+                    : 'border-gray-200 bg-white text-gray-500'
+                }`}
+              >
+                <Users size={24} />
+                <span className="font-bold text-sm">{t('mediator')}</span>
+                <span className="text-xs text-gray-400 leading-tight">{t('mediator_desc')}</span>
               </button>
             </div>
 

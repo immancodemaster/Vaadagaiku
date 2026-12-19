@@ -16,6 +16,16 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(uid()))
         && userDoc().data.role == 'lender';
     }
+    function isMediator() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(uid()))
+        && userDoc().data.role == 'mediator';
+    }
+    function isTenant() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(uid()))
+        && userDoc().data.role == 'tenant';
+    }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // Fields a listing may contain (mass-assignment allowlist). lat/lng/phone/address are legacy-only.
     function listingFields() {
@@ -63,7 +73,7 @@ service cloud.firestore {
       allow read: if signedIn() && (uid() == userId || isAdmin());
       allow create: if signedIn() && uid() == userId
         && request.resource.data.keys().hasOnly(['name', 'phone', 'role', 'createdAt'])
-        && request.resource.data.role in ['tenant', 'lender']
+        && request.resource.data.role in ['tenant', 'lender', 'mediator']
         && request.resource.data.phone == request.auth.token.phone_number;
       allow update: if signedIn() && uid() == userId && changed().hasOnly(['name']);
       allow update: if isAdmin() && !changed().hasAny(['role']);
@@ -149,6 +159,57 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && (!('uid' in request.resource.data) || (signedIn() && request.resource.data.uid == uid()));
       allow read, update, delete: if isAdmin();
+    }
+
+    // ─── Tenant demands ("I need a 2BHK in Vallam under ₹8,000") ───────────────
+    // Public part has no phone. Mediators see only open demands whose tenant agreed to be called.
+    function validDemand(d) {
+      return d.town in ['thanjavur', 'kumbakonam', 'thiruvarur']
+        && d.area is string && d.area.size() > 0 && d.area.size() <= 80
+        && d.budget is number && d.budget > 0 && d.budget <= 1000000
+        && d.bhk in ['1', '2', '3', '4+']
+        && d.tenants in ['family', 'bachelor_men', 'bachelor_women']
+        && d.needs is list && d.needs.size() <= 6
+        && d.needs.hasOnly(['bike_parking', 'car_parking', 'separate_eb', 'borewell', 'ground_floor', 'pets'])
+        && d.moveBy in ['now', '15d', '1m', 'later']
+        && d.get('note', '') is string && d.get('note', '').size() <= 200
+        && d.consent is bool;
+    }
+    match /demands/{demandId} {
+      allow read: if signedIn() && (
+        resource.data.uid == uid()
+        || isAdmin()
+        || (isMediator() && resource.data.consent == true && resource.data.status == 'open')
+      );
+      allow create: if isTenant()
+        && request.resource.data.keys().hasOnly(['uid', 'town', 'area', 'budget', 'bhk', 'tenants', 'needs', 'moveBy', 'note', 'consent', 'status', 'createdAt'])
+        && request.resource.data.uid == uid()
+        && validDemand(request.resource.data)
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+      // The tenant can close it ("found a house") or stop calls; nothing else changes.
+      allow update: if signedIn() && resource.data.uid == uid()
+        && changed().hasOnly(['status', 'consent'])
+        && request.resource.data.status in ['open', 'closed']
+        && request.resource.data.consent is bool;
+      allow update: if isAdmin();
+      allow delete: if signedIn() && (resource.data.uid == uid() || isAdmin());
+
+      // Tenant name + phone. Mediators read it only while the demand is open and the tenant agreed.
+      match /private/{docId} {
+        function parent() { return get(/databases/$(database)/documents/demands/$(demandId)); }
+        allow read: if signedIn() && (
+          parent().data.uid == uid()
+          || isAdmin()
+          || (isMediator() && parent().data.consent == true && parent().data.status == 'open')
+        );
+        allow create: if signedIn() && docId == 'contact'
+          && getAfter(/databases/$(database)/documents/demands/$(demandId)).data.uid == uid()
+          && request.resource.data.keys().hasOnly(['name', 'phone'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && request.resource.data.phone == request.auth.token.phone_number;
+        allow update, delete: if signedIn() && (parent().data.uid == uid() || isAdmin());
+      }
     }
 
     // ─── Saves / likes ────────────────────────────────────────────────────────

@@ -4,7 +4,7 @@
 type FsTime = any;
 
 // ─── Users ────────────────────────────────────────────────────────────────────
-export type Role = 'tenant' | 'lender' | 'admin';
+export type Role = 'tenant' | 'lender' | 'mediator' | 'admin';
 
 export interface UserProfile {
   id: string;
