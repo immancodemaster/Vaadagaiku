@@ -18,13 +18,14 @@ import { EMPTY_DETAIL_FILTERS, DetailFilters, matchesDetails } from '@/lib/rentD
 import PropertyCard from '@/components/PropertyCard';
 import PropertyDetailModal from '@/components/PropertyDetailModal';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { Home } from 'lucide-react';
+import { Home, Megaphone } from 'lucide-react';
+import Link from 'next/link';
 
 interface UnlockedMap { [propertyId: string]: { phone: string; address: string }; }
 
 export default function TenantPage() {
   const { firebaseUser, userProfile, loading: authLoading } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const [tab, setTab]                   = useState<'properties' | 'venues'>('properties');
   const [properties, setProperties]     = useState<Property[]>([]);
@@ -39,7 +40,7 @@ export default function TenantPage() {
 
   useEffect(() => {
     // Guests may browse; they are asked to log in only when they contact an owner.
-    if (!authLoading && userProfile && userProfile.role !== 'tenant') router.replace('/lender');
+    if (!authLoading && userProfile && userProfile.role !== 'tenant') router.replace(userProfile.role === 'mediator' ? '/mediator' : '/lender');
   }, [authLoading, firebaseUser, userProfile, router]);
 
   // If checkout redirected back here (instead of the popup), confirm the pass once.
@@ -140,6 +141,14 @@ export default function TenantPage() {
       )}
 
       <FilterBar filters={filters} onChange={setFilters} details={detailFilters} onDetailsChange={setDetailFilters} />
+
+      <Link href="/tenant/demand" className="mx-4 mt-3 flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
+        <Megaphone size={22} className="text-amber-600 shrink-0" />
+        <span className="text-sm text-amber-900 leading-snug">
+          <b>{lang === 'ta' ? 'விரும்பிய வீடு கிடைக்கலையா?' : "Can't find the right house?"}</b>{' '}
+          {lang === 'ta' ? 'உங்கள் தேவையை போடுங்கள்' : 'Post what you need'} →
+        </span>
+      </Link>
 
       <div className="px-4 pt-4 pb-20">
         {filtered.length === 0 ? (

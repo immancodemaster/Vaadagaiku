@@ -15,7 +15,7 @@ export default function RoleSelectPage() {
   useEffect(() => {
     if (loading) return;
     if (!firebaseUser) { router.replace('/login'); return; }
-    if (userProfile)   { router.replace(userProfile.role === 'lender' ? '/lender' : '/tenant'); return; }
+    if (userProfile)   { router.replace(userProfile.role === 'lender' ? '/lender' : userProfile.role === 'mediator' ? '/mediator' : '/tenant'); return; }
     // Has Firebase user but no Firestore profile → send back to login to complete signup
     router.replace('/login');
   }, [loading, firebaseUser, userProfile, router]);

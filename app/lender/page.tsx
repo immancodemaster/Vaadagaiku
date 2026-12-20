@@ -37,7 +37,7 @@ export default function LenderPage() {
 
   useEffect(() => {
     if (!authLoading && !firebaseUser) router.replace('/login');
-    if (!authLoading && userProfile && userProfile.role !== 'lender') router.replace('/tenant');
+    if (!authLoading && userProfile && userProfile.role !== 'lender') router.replace(userProfile.role === 'mediator' ? '/mediator' : '/tenant');
   }, [authLoading, firebaseUser, userProfile, router]);
 
   useEffect(() => {
