@@ -6,7 +6,7 @@ import { LegalFooter } from '@/components/LegalPage';
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
-import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signOut } from 'firebase/auth';
+import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult, signOut, signInWithCustomToken } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackPixel } from '@/lib/pixel';
@@ -32,6 +32,8 @@ export default function LoginPage() {
   const [error, setError]         = useState('');
   const [countdown, setCountdown] = useState(0);
   const confirmationRef = useRef<ConfirmationResult | null>(null);
+  // 'mc' = OTP sent through our server (Message Central); 'firebase' = Firebase phone auth.
+  const otpViaRef = useRef<'mc' | 'firebase'>('firebase');
   const router = useRouter();
   const { firebaseUser, userProfile, loading: authLoading, refreshProfile } = useAuth();
   const { t } = useLanguage();
@@ -112,7 +114,30 @@ export default function LoginPage() {
     if (firebaseUser && !userProfile) { setStep('name'); return; }
     if (recentSends(digits).length >= OTP_LIMIT) { setError(t('err_otp_limit')); return; }
     setLoading(true);
+    // First try our server OTP (Message Central). If it isn't set up, fall back to Firebase SMS.
     try {
+      const res = await fetch('/api/otp/send', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: digits }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!body.fallback) {
+        if (body.success) {
+          if (auth.currentUser) await signOut(auth);
+          otpViaRef.current = 'mc';
+          noteSend(digits);
+          setStep('otp');
+          setCountdown(30);
+        } else if (body.error === 'TOO_MANY') setError(t('err_otp_limit'));
+        else if (body.error === 'INVALID_PHONE') setError(t('valid_phone'));
+        else setError(t('err_otp_send'));
+        setLoading(false);
+        return;
+      }
+    } catch {
+      // network error talking to our server: try Firebase below
+    }
+    try {
+      otpViaRef.current = 'firebase';
       if (auth.currentUser) await signOut(auth);
       resetRecaptcha();
       const verifier = getRecaptcha();
@@ -141,12 +166,35 @@ export default function LoginPage() {
   };
 
   const verifyOtp = async () => {
-    if (!confirmationRef.current) return;
+    if (otpViaRef.current === 'firebase' && !confirmationRef.current) return;
     setError('');
     if (otp.length !== 6) { setError(t('err_otp_6')); return; }
     setLoading(true);
+    if (otpViaRef.current === 'mc') {
+      try {
+        const res = await fetch('/api/otp/verify', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: phone.replace(/\D/g, ''), code: otp }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!body.success || !body.token) {
+          if (body.error === 'WRONG') setError(t('err_otp_wrong'));
+          else if (body.error === 'EXPIRED') setError(t('err_otp_expired'));
+          else setError(t('err_otp_send'));
+          return;
+        }
+        const result = await signInWithCustomToken(auth, body.token);
+        const snap = await getDoc(doc(db, 'users', result.user.uid));
+        if (!snap.exists()) setStep('name'); // new user — ask for name; existing users are redirected
+      } catch {
+        setError(t('err_otp_send'));
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     try {
-      const result = await confirmationRef.current.confirm(otp);
+      const result = await confirmationRef.current!.confirm(otp);
       const snap = await getDoc(doc(db, 'users', result.user.uid));
       if (snap.exists()) {
         // existing user — AuthContext will redirect
