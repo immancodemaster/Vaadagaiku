@@ -66,8 +66,15 @@ export function videoFrame(file: File): Promise<File | null> {
 }
 
 // Uploads new photos (keeps existing URLs) and returns the final URL list in order.
-export async function uploadPhotos(uid: string, items: PhotoItem[]): Promise<string[]> {
+export async function uploadPhotos(uid: string, items: PhotoItem[], onProgress?: (done: number, total: number) => void): Promise<string[]> {
   const stamp = Date.now();
-  return Promise.all(items.map((p, i) =>
-    p.url ? Promise.resolve(p.url) : uploadToStorage(`properties/${uid}/photos/${stamp}_${i}.jpg`, p.file!)));
+  const total = items.filter((p) => !p.url).length;
+  let done = 0;
+  if (total) onProgress?.(0, total);
+  return Promise.all(items.map(async (p, i) => {
+    if (p.url) return p.url;
+    const url = await uploadToStorage(`properties/${uid}/photos/${stamp}_${i}.jpg`, p.file!);
+    done += 1; onProgress?.(done, total);
+    return url;
+  }));
 }

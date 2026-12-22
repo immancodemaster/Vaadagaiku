@@ -25,7 +25,8 @@ import { parseLocation } from '@/lib/areas';
 
 export default function AddPropertyPage() {
   const { firebaseUser, userProfile } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const ta = lang === 'ta';
   const router = useRouter();
   // Admin "assisted listing": we visit the owner and post the listing for them.
   // The listing belongs to the admin account; owner name/phone go on the listing and private contact.
@@ -55,6 +56,11 @@ export default function AddPropertyPage() {
   const [lng, setLng]                     = useState<number | null>(null);
   const [locLoading, setLocLoading]       = useState(false);
   const [consent, setConsent]             = useState(false);
+  const [videoError, setVideoError]       = useState('');
+  const [badField, setBadField]           = useState('');
+  const [photoUp, setPhotoUp]             = useState<{ done: number; total: number } | null>(null);
+  const ring = (k: string) => (badField === k ? 'ring-2 ring-red-400 rounded-xl' : '');
+  const FieldErr = ({ k }: { k: string }) => (badField === k && error ? <p className="text-sm text-red-600 mt-1">{error}</p> : null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   const captureLocation = () => {
@@ -66,18 +72,25 @@ export default function AddPropertyPage() {
     );
   };
 
-  const update = (field: string, value: string) => setForm((f) => ({ ...f, [field]: value }));
+  const update = (field: string, value: string) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    if (field === badField) { setBadField(''); setError(''); }
+  };
 
   const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 100 * 1024 * 1024) { setError(t('video_too_big')); return; }
-    if ((await videoDuration(file)) > MAX_VIDEO_SECONDS + 1) {
-      setError(t('video_too_long'));
+    if (file.size > 100 * 1024 * 1024) {
+      setVideoError(t('video_too_big'));
       if (videoInputRef.current) videoInputRef.current.value = '';
       return;
     }
-    setError('');
+    if ((await videoDuration(file)) > MAX_VIDEO_SECONDS + 1) {
+      setVideoError(t('video_too_long') + (ta ? '. வேறு வீடியோவை தேர்ந்தெடுங்கள்.' : '. Please pick a shorter video.'));
+      if (videoInputRef.current) videoInputRef.current.value = '';
+      return;
+    }
+    setVideoError('');
     setCompressing(true); setCompressPct(0);
     let out = file;
     try { out = await compressVideo(file, setCompressPct); } catch { /* fallback: original file */ }
@@ -94,22 +107,28 @@ export default function AddPropertyPage() {
     if (videoInputRef.current) videoInputRef.current.value = '';
   };
 
-  const validate = () => {
-    if (isAdmin && !form.ownerName.trim()) return t('admin_owner_name');
-    if (isMediator && !fee.trim()) return 'Mediator fee';
-    if (!form.title.trim()) return t('property_title');
-    if (!form.rent || Number(form.rent) <= 0) return t('monthly_rent');
-    if (!form.location.trim()) return t('location_area');
-    if (!parseLocation(form.location).town) return t('choose_town');
-    if (!form.address.trim()) return t('full_address');
-    if (!form.phone.trim() || form.phone.length < 10) return t('valid_phone');
-    if (!consent) return t('contact_consent_required');
+  const validate = (): [string, string] | null => {
+    const need = (label: string) => (ta ? `இதை நிரப்புங்கள்: ${label}` : `Please fill in: ${label}`);
+    if (isAdmin && !form.ownerName.trim()) return ['ownerName', need(t('admin_owner_name'))];
+    if (isMediator && !fee.trim()) return ['fee', ta ? 'உங்கள் mediator fee-ஐ போடுங்கள்' : 'Please enter your mediator fee'];
+    if (!form.title.trim()) return ['title', need(t('property_title'))];
+    if (!form.rent || Number(form.rent) <= 0) return ['rent', need(t('monthly_rent'))];
+    if (!form.location.trim()) return ['location', need(t('location_area'))];
+    if (!parseLocation(form.location).town) return ['location', t('choose_town')];
+    if (!form.address.trim()) return ['address', need(t('full_address'))];
+    if (!form.phone.trim() || form.phone.length < 10) return ['phone', t('valid_phone')];
+    if (!consent) return ['consent', t('contact_consent_required')];
     return null;
   };
 
   const handleSubmit = async () => {
-    const err = validate();
-    if (err) { setError(err); return; }
+    const bad = validate();
+    if (bad) {
+      setBadField(bad[0]); setError(bad[1]);
+      document.getElementById(`f-${bad[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setBadField('');
     if (!firebaseUser || !userProfile) { router.replace('/login'); return; }
     setError(''); setSaving(true);
     let videoUrl = '';
@@ -119,7 +138,7 @@ export default function AddPropertyPage() {
         videoUrl = await uploadToStorage(`properties/${firebaseUser.uid}/${Date.now()}_video.mp4`, videoFile, setUploadProgress);
         setUploading(false);
       }
-      const photoUrls = photos.length ? await uploadPhotos(firebaseUser.uid, photos) : [];
+      const photoUrls = photos.length ? await uploadPhotos(firebaseUser.uid, photos, (done, total) => setPhotoUp({ done, total })) : [];
       // Public listing + private contact written together (contact is hidden until a tenant unlocks).
       const propertyRef = doc(collection(db, 'properties'));
       const batch = writeBatch(db);
@@ -145,8 +164,8 @@ export default function AddPropertyPage() {
       setSuccess(true);
       setTimeout(() => router.replace(home), 1500);
     } catch (err: any) {
-      setError(err.message || t('failed_save'));
-      setSaving(false);
+      setError((ta ? 'சேமிக்க முடியவில்லை. நெட் சரிபார்த்து மீண்டும் முயற்சிக்கவும். ' : 'Could not save. Check your internet and try again. ') + (err?.code ? `(${err.code})` : ''));
+      setSaving(false); setUploading(false); setPhotoUp(null);
     }
   };
 
@@ -224,6 +243,7 @@ export default function AddPropertyPage() {
             </div>
           )}
           <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
+          {videoError && <p className="text-sm text-red-600 mt-2">{videoError}</p>}
           {uploading && (
             <div className="mt-2">
               <div className="flex justify-between text-xs text-gray-500 mb-1">
@@ -259,38 +279,42 @@ export default function AddPropertyPage() {
         {/* Details */}
         <div className="card p-4 space-y-4">
           {isAdmin && (
-            <div>
+            <div id="f-ownerName" className={ring('ownerName')}>
               <label className="label">{t('admin_owner_name')}</label>
               <input type="text" value={form.ownerName} onChange={(e) => update('ownerName', e.target.value)} className="input-field" />
             </div>
           )}
-          <div>
+          <div id="f-title" className={ring('title')}>
             <label className="label">{t('property_title')}</label>
             <input type="text" placeholder={propertyType === 'residential' ? 'e.g. 2 BHK Near Bus Stand' : 'e.g. Ground Floor Shop, Main Road'}
               value={form.title} onChange={(e) => update('title', e.target.value)} className="input-field" />
+            <FieldErr k="title" />
           </div>
           <div>
             <label className="label">{t('description')}</label>
             <textarea placeholder={t('describe_property')} value={form.description}
               onChange={(e) => update('description', e.target.value)} rows={3} className="input-field resize-none" />
           </div>
-          <div>
+          <div id="f-rent" className={ring('rent')}>
             <label className="label">{t('monthly_rent')}</label>
             <input type="number" inputMode="numeric" placeholder={t('rent_placeholder')}
               value={form.rent} onChange={(e) => update('rent', e.target.value)} className="input-field" />
+            <FieldErr k="rent" />
           </div>
-          <div>
+          <div id="f-location" className={ring('location')}>
             <label className="label">{t('location_area')}</label>
             <AreaPicker value={form.location} onChange={(v) => update('location', v)} />
+            <FieldErr k="location" />
           </div>
-          {isMediator && <MediatorFeeField value={fee} onChange={setFee} />}
+          {isMediator && <div id="f-fee" className={ring('fee')}><MediatorFeeField value={fee} onChange={setFee} /><FieldErr k="fee" /></div>}
           <RentDetailsPicker value={details} onChange={setDetails} propertyType={propertyType} />
-          <div>
+          <div id="f-address" className={ring('address')}>
             <label className="label">{t('full_address')} <span className="text-gray-400 text-xs font-normal">{t('full_address_hint')}</span></label>
             <textarea placeholder={t('address_placeholder')} value={form.address}
               onChange={(e) => update('address', e.target.value)} rows={2} className="input-field resize-none" />
+            <FieldErr k="address" />
           </div>
-          <div>
+          <div id="f-phone" className={ring('phone')}>
             <label className="label">{t('contact_phone')} <span className="text-gray-400 text-xs font-normal">{t('contact_phone_hint')}</span></label>
             <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-brand-400">
               <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium text-sm">+91</span>
@@ -298,11 +322,12 @@ export default function AddPropertyPage() {
                 value={form.phone} onChange={(e) => update('phone', e.target.value.replace(/\D/g, ''))}
                 className="flex-1 px-3 py-3 focus:outline-none text-gray-900" />
             </div>
+            <FieldErr k="phone" />
           </div>
         </div>
 
-        <label className="flex items-start gap-3 bg-brand-50 border border-brand-100 rounded-xl px-4 py-3 cursor-pointer">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
+        <label id="f-consent" className={`flex items-start gap-3 bg-brand-50 border border-brand-100 rounded-xl px-4 py-3 cursor-pointer ${ring('consent')}`}>
+          <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (badField === 'consent') { setBadField(''); setError(''); } }}
             className="mt-1 h-4 w-4 accent-brand-500 flex-shrink-0" />
           <span className="text-sm text-gray-700">
             {isAdmin ? t('admin_consent') : t('contact_consent')}{' '}
@@ -311,10 +336,19 @@ export default function AddPropertyPage() {
         </label>
 
         {error && <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm">{error}</div>}
+        {(compressing || photoBusy) && !saving && (
+          <p className="text-sm text-brand-700 text-center">
+            {ta ? 'புகைப்படம்/வீடியோ தயாராகிறது, கொஞ்சம் காத்திருங்கள்…' : 'Getting your photos/video ready, please wait…'}
+          </p>
+        )}
 
-        <button onClick={handleSubmit} disabled={saving || compressing || photoBusy} className="btn-primary flex items-center justify-center gap-2">
+        <button onClick={handleSubmit} disabled={saving || compressing || photoBusy} className="btn-primary flex items-center justify-center gap-2 disabled:opacity-60">
           {saving
-            ? <><LoadingSpinner size="sm" /> {uploading ? `${t('uploading')} ${uploadProgress}%...` : t('saving')}</>
+            ? <><LoadingSpinner size="sm" /> {uploading
+                ? (ta ? `வீடியோ பதிவேற்றம் ${uploadProgress}%…` : `Uploading video ${uploadProgress}%…`)
+                : photoUp && photoUp.done < photoUp.total
+                  ? (ta ? `புகைப்படம் ${photoUp.done + 1}/${photoUp.total} பதிவேற்றுகிறோம்…` : `Uploading photo ${photoUp.done + 1} of ${photoUp.total}…`)
+                  : t('saving')}</>
             : <><Upload size={16} /> {t('publish_property')}</>
           }
         </button>
