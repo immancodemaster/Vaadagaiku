@@ -37,6 +37,7 @@ export default function TenantPage() {
   const [filters, setFilters] = useState({ town: '' as TownId | '', location: '', minRent: '', maxRent: '', propertyType: '' as '' | 'residential' | 'commercial' });
 
   const [detailFilters, setDetailFilters] = useState<DetailFilters>(EMPTY_DETAIL_FILTERS);
+  const [poster, setPoster] = useState<'' | 'owner' | 'mediator'>('');
 
   useEffect(() => {
     // Guests may browse; they are asked to log in only when they contact an owner.
@@ -99,7 +100,8 @@ export default function TenantPage() {
     const minMatch  = !filters.minRent      || p.rent >= Number(filters.minRent);
     const maxMatch  = !filters.maxRent      || p.rent <= Number(filters.maxRent);
     const typeMatch = !filters.propertyType || p.propertyType === filters.propertyType;
-    return townMatch && locMatch && minMatch && maxMatch && typeMatch && matchesDetails(p.details, detailFilters);
+    const posterMatch = !poster || (p.postedBy ?? 'owner') === poster;
+    return townMatch && locMatch && minMatch && maxMatch && typeMatch && posterMatch && matchesDetails(p.details, detailFilters);
   });
 
   if (authLoading || loadingProps) {
@@ -142,6 +144,15 @@ export default function TenantPage() {
       )}
 
       <FilterBar filters={filters} onChange={setFilters} details={detailFilters} onDetailsChange={setDetailFilters} />
+
+      <div className="mx-4 mt-3 flex gap-2">
+        {([['', lang === 'ta' ? 'எல்லாம்' : 'All'], ['owner', lang === 'ta' ? 'Owner நேரடி' : 'Owner direct'], ['mediator', 'Mediator']] as const).map(([v, label]) => (
+          <button key={v} onClick={() => setPoster(v)}
+            className={`px-3 py-1.5 rounded-full text-sm border ${poster === v ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-600'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
 
       <Link href="/tenant/demand" className="mx-4 mt-3 flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
         <Megaphone size={22} className="text-amber-600 shrink-0" />

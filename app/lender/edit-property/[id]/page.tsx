@@ -11,6 +11,7 @@ import { uploadToStorage, uploadPhotos, videoFrame, PhotoItem } from '@/lib/medi
 import PhotoPicker from '@/components/PhotoPicker';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import MediatorFeeField from '@/components/MediatorFeeField';
 import RentDetailsPicker from '@/components/RentDetailsPicker';
 import { RentDetails, cleanDetails } from '@/lib/rentDetails';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -26,6 +27,8 @@ export default function EditPropertyPage() {
 
   const [propertyType, setPropertyType] = useState<PropertyType>('residential');
   const [details, setDetails] = useState<RentDetails>({});
+  const [isMediatorListing, setIsMediatorListing] = useState(false);
+  const [fee, setFee] = useState('');
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -76,6 +79,8 @@ export default function EditPropertyPage() {
       const contact = await getContact(id);
       setPropertyType(data.propertyType ?? 'residential');
       setDetails(data.details ?? {});
+      setIsMediatorListing(data.postedBy === 'mediator');
+      setFee(data.mediatorFee ?? '');
       setForm({
         title: data.title,
         description: data.description ?? '',
@@ -155,6 +160,7 @@ export default function EditPropertyPage() {
         description: form.description.trim(),
         rent: Number(form.rent),
         location: form.location.trim(),
+        ...(isMediatorListing ? { mediatorFee: (fee.trim() || '1 month rent').slice(0, 60) } : {}),
         ...(() => { const d = cleanDetails(details, propertyType); return { details: Object.keys(d).length ? d : deleteField() }; })(),
         videoUrl,
         ...(photoUrls.length ? { photos: photoUrls } : hadPhotos ? { photos: deleteField() } : {}),
@@ -335,6 +341,7 @@ export default function EditPropertyPage() {
             <label className="label">{t('location_area')}</label>
             <AreaPicker value={form.location} onChange={(v) => update('location', v)} />
           </div>
+          {isMediatorListing && <MediatorFeeField value={fee} onChange={setFee} />}
           <RentDetailsPicker value={details} onChange={setDetails} propertyType={propertyType} />
           <div>
             <label className="label">{t('full_address')} <span className="text-gray-400 text-xs font-normal">{t('full_address_hint')}</span></label>

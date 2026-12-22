@@ -7,6 +7,7 @@ import { Property } from '@/types';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { PosterBadge } from '@/components/MediatorFeeField';
 import { MapPin, Phone, Eye, Lock, Star, ChevronDown, ChevronUp, Home, Building2 } from 'lucide-react';
 import ContactActions from './ContactActions';
 import { detailBadges } from '@/lib/rentDetails';
@@ -252,6 +253,7 @@ export default function PropertyCard({
             <MapPin size={14} className="flex-shrink-0 mt-0.5" />
             <span>{property.location}</span>
           </div>
+          <div className="mt-1 mb-1"><PosterBadge postedBy={property.postedBy} fee={property.mediatorFee} lang={lang} /></div>
           {detailBadges(property.details, lang).length > 0 && (
             <div className="flex flex-wrap gap-1.5 mb-3">
               {detailBadges(property.details, lang).map((b) => (

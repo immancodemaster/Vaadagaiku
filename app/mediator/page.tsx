@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -74,6 +75,11 @@ export default function MediatorPage() {
         <p className="text-gray-500 text-sm mt-1 mb-3">
           {ta ? 'அழைக்க சம்மதித்த வாடகைதாரர்கள் மட்டும் இங்கே வருவார்கள்.' : 'Only tenants who agreed to be called are shown here.'}
         </p>
+
+        <Link href="/lender" className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 mb-3 text-sm text-amber-900">
+          <span><b>{ta ? 'உங்க கிட்ட வீடு இருக்கா?' : 'Have a house to rent out?'}</b> {ta ? 'Fee-யோட list பண்ணுங்க' : 'List it with your fee'}</span>
+          <span>→</span>
+        </Link>
 
         <div className="flex flex-wrap gap-2 mb-2">
           <button onClick={() => setTown('')} className={chip(!town)}>{ta ? 'எல்லா ஊர்' : 'All towns'}</button>

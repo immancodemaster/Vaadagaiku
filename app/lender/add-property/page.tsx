@@ -9,6 +9,7 @@ import { collection, doc, writeBatch, serverTimestamp } from 'firebase/firestore
 import { contactRef } from '@/lib/contacts';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import MediatorFeeField from '@/components/MediatorFeeField';
 import RentDetailsPicker from '@/components/RentDetailsPicker';
 import { RentDetails, cleanDetails } from '@/lib/rentDetails';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -29,7 +30,9 @@ export default function AddPropertyPage() {
   // Admin "assisted listing": we visit the owner and post the listing for them.
   // The listing belongs to the admin account; owner name/phone go on the listing and private contact.
   const isAdmin = userProfile?.role === 'admin';
+  const isMediator = userProfile?.role === 'mediator';
   const home = isAdmin ? '/admin/properties' : '/lender';
+  const [fee, setFee] = useState('');
 
   const [propertyType, setPropertyType] = useState<PropertyType>('residential');
   const [details, setDetails] = useState<RentDetails>({});
@@ -93,6 +96,7 @@ export default function AddPropertyPage() {
 
   const validate = () => {
     if (isAdmin && !form.ownerName.trim()) return t('admin_owner_name');
+    if (isMediator && !fee.trim()) return 'Mediator fee';
     if (!form.title.trim()) return t('property_title');
     if (!form.rent || Number(form.rent) <= 0) return t('monthly_rent');
     if (!form.location.trim()) return t('location_area');
@@ -129,6 +133,7 @@ export default function AddPropertyPage() {
       batch.set(propertyRef, {
         userId: firebaseUser.uid, lenderName: isAdmin ? form.ownerName.trim() : userProfile.name, propertyType,
         ...(isAdmin ? { assisted: true } : {}),
+        ...(isMediator ? { postedBy: 'mediator', mediatorFee: fee.trim().slice(0, 60) } : {}),
         title: form.title.trim(), description: form.description.trim(),
         rent: Number(form.rent), location: form.location.trim(),
         ...(() => { const d = cleanDetails(details, propertyType); return Object.keys(d).length ? { details: d } : {}; })(),
@@ -278,6 +283,7 @@ export default function AddPropertyPage() {
             <label className="label">{t('location_area')}</label>
             <AreaPicker value={form.location} onChange={(v) => update('location', v)} />
           </div>
+          {isMediator && <MediatorFeeField value={fee} onChange={setFee} />}
           <RentDetailsPicker value={details} onChange={setDetails} propertyType={propertyType} />
           <div>
             <label className="label">{t('full_address')} <span className="text-gray-400 text-xs font-normal">{t('full_address_hint')}</span></label>
