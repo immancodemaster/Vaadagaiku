@@ -37,6 +37,10 @@ export interface Property {
   featured: boolean;
   available: boolean;
   verified: boolean;
+  /** Who posted it: the owner (default) or a mediator who charges a fee. */
+  postedBy?: 'owner' | 'mediator';
+  /** Mediator listings only: the fee the mediator asks to close the deal, e.g. "1 month rent". */
+  mediatorFee?: string;
   /** Optional local rent details (who can stay, BHK, advance, water, EB, food, parking). */
   details?: import('@/lib/rentDetails').RentDetails;
   lat?: number;

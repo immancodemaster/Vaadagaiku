@@ -37,7 +37,7 @@ export default function LenderPage() {
 
   useEffect(() => {
     if (!authLoading && !firebaseUser) router.replace('/login');
-    if (!authLoading && userProfile && userProfile.role !== 'lender') router.replace(userProfile.role === 'mediator' ? '/mediator' : userProfile.role === 'admin' ? '/admin' : '/tenant');
+    if (!authLoading && userProfile && userProfile.role !== 'lender' && userProfile.role !== 'mediator') router.replace(userProfile.role === 'admin' ? '/admin' : '/tenant');
   }, [authLoading, firebaseUser, userProfile, router]);
 
   useEffect(() => {
@@ -115,7 +115,13 @@ export default function LenderPage() {
         <h1 className="section-title mb-1">{t('my_listings')}</h1>
         <p className="text-gray-400 text-sm mb-5">{properties.length} {properties.length === 1 ? t('property_word') : t('properties_word')}</p>
 
-        <div className="mb-5"><OwnerHelpCard compact={properties.length > 0} /></div>
+        {userProfile?.role === 'mediator' ? (
+          <button onClick={() => router.push('/mediator')} className="mb-5 w-full text-left bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 text-sm text-amber-900">
+            ← Tenants looking for a house
+          </button>
+        ) : (
+          <div className="mb-5"><OwnerHelpCard compact={properties.length > 0} /></div>
+        )}
 
         {properties.length === 0 ? (
           <div className="text-center py-16">
