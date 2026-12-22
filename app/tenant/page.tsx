@@ -40,7 +40,8 @@ export default function TenantPage() {
 
   useEffect(() => {
     // Guests may browse; they are asked to log in only when they contact an owner.
-    if (!authLoading && userProfile && userProfile.role !== 'tenant') router.replace(userProfile.role === 'mediator' ? '/mediator' : '/lender');
+    // Admins may look at the tenant view too (no redirect, which used to loop with /lender).
+    if (!authLoading && userProfile && userProfile.role !== 'tenant' && userProfile.role !== 'admin') router.replace(userProfile.role === 'mediator' ? '/mediator' : '/lender');
   }, [authLoading, firebaseUser, userProfile, router]);
 
   // If checkout redirected back here (instead of the popup), confirm the pass once.
