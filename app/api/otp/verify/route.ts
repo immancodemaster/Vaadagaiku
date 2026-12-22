@@ -24,8 +24,14 @@ export async function POST(req: Request) {
     const ref = db.collection('otpSessions').doc(digits);
     const snap = await ref.get();
     const s = snap.data();
-    if (!s?.verificationId) return Response.json({ success: false, error: 'EXPIRED' }, { status: 400 });
-    if ((s.attempts ?? 0) >= MAX_ATTEMPTS) return Response.json({ success: false, error: 'EXPIRED' }, { status: 429 });
+    if (!s?.verificationId) {
+      console.warn('[otp] verify: no open OTP session');
+      return Response.json({ success: false, error: 'EXPIRED' }, { status: 400 });
+    }
+    if ((s.attempts ?? 0) >= MAX_ATTEMPTS) {
+      console.warn('[otp] verify: too many attempts');
+      return Response.json({ success: false, error: 'EXPIRED' }, { status: 429 });
+    }
     await ref.update({ attempts: admin.firestore.FieldValue.increment(1) });
 
     const result = await checkOtp(digits, s.verificationId, otp);

@@ -31,7 +31,13 @@ async function call(method: 'GET' | 'POST', path: string, params: Record<string,
     const token = await getToken(attempt > 0);
     const res = await fetch(`${BASE}${path}?${qs}`, { method, headers: { authToken: token }, cache: 'no-store' });
     if (res.status === 401 && attempt === 0) continue; // stale token: fetch a new one once
-    return res.json().catch(() => ({}));
+    const text = await res.text().catch(() => '');
+    let body: any = {};
+    try { body = JSON.parse(text); } catch {}
+    // verificationId is a Long: read its exact digits from the raw text, not the parsed number.
+    const m = text.match(/"verificationId"\s*:\s*"?(\d+)"?/);
+    if (m && body?.data) body.data.verificationId = m[1];
+    return body;
   }
   return {};
 }
@@ -53,6 +59,8 @@ export async function checkOtp(digits: string, verificationId: string, code: str
   });
   const rc = Number(body?.responseCode);
   if (rc === 200 && body?.data?.verificationStatus === 'VERIFICATION_COMPLETED') return 'ok';
+  // Logged without the phone number or code, so failures can be diagnosed.
+  console.warn('[otp] validate not ok', rc, body?.message, body?.data?.verificationStatus, body?.data?.responseCode);
   if (rc === 702) return 'wrong';
   if (rc === 705 || rc === 505) return 'expired';
   return 'error';

@@ -125,6 +125,7 @@ export default function LoginPage() {
           if (auth.currentUser) await signOut(auth);
           otpViaRef.current = 'mc';
           noteSend(digits);
+          setOtp(''); // a resend must not keep the old code in the box
           setStep('otp');
           setCountdown(30);
         } else if (body.error === 'TOO_MANY') setError(t('err_otp_limit'));
@@ -144,6 +145,7 @@ export default function LoginPage() {
       const result = await signInWithPhoneNumber(auth, `+91${digits}`, verifier);
       noteSend(digits);
       confirmationRef.current = result;
+      setOtp('');
       setStep('otp');
       setCountdown(30);
     } catch (err: any) {
@@ -179,7 +181,12 @@ export default function LoginPage() {
         const body = await res.json().catch(() => ({}));
         if (!body.success || !body.token) {
           if (body.error === 'WRONG') setError(t('err_otp_wrong'));
-          else if (body.error === 'EXPIRED') setError(t('err_otp_expired'));
+          else if (body.error === 'EXPIRED') {
+            // Let them resend straight away instead of waiting for the timer.
+            setError(t('err_otp_expired'));
+            setOtp('');
+            setCountdown(0);
+          }
           else setError(t('err_otp_send'));
           return;
         }
