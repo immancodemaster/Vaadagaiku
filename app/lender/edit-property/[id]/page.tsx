@@ -22,7 +22,10 @@ import { getContact, saveContact } from '@/lib/contacts';
 export default function EditPropertyPage() {
   const { id } = useParams<{ id: string }>();
   const { firebaseUser, userProfile } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const ta = lang === 'ta';
+  const [videoError, setVideoError] = useState('');
+  const [photoUp, setPhotoUp] = useState<{ done: number; total: number } | null>(null);
   const router = useRouter();
 
   const [propertyType, setPropertyType] = useState<PropertyType>('residential');
@@ -104,13 +107,17 @@ export default function EditPropertyPage() {
   const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 100 * 1024 * 1024) { setError(t('video_too_big')); return; }
-    if ((await videoDuration(file)) > MAX_VIDEO_SECONDS + 1) {
-      setError(t('video_too_long'));
+    if (file.size > 100 * 1024 * 1024) {
+      setVideoError(t('video_too_big'));
       if (videoInputRef.current) videoInputRef.current.value = '';
       return;
     }
-    setError('');
+    if ((await videoDuration(file)) > MAX_VIDEO_SECONDS + 1) {
+      setVideoError(t('video_too_long') + (ta ? '. வேறு வீடியோவை தேர்ந்தெடுங்கள்.' : '. Please pick a shorter video.'));
+      if (videoInputRef.current) videoInputRef.current.value = '';
+      return;
+    }
+    setVideoError('');
     setCompressing(true); setCompressPct(0);
     let out = file;
     try { out = await compressVideo(file, setCompressPct); } catch { /* fallback: original file */ }
@@ -152,7 +159,7 @@ export default function EditPropertyPage() {
         videoUrl = await uploadToStorage(`properties/${firebaseUser.uid}/${Date.now()}_video.mp4`, newVideoFile, setUploadProgress);
         setUploading(false);
       }
-      const photoUrls = await uploadPhotos(firebaseUser.uid, photos);
+      const photoUrls = await uploadPhotos(firebaseUser.uid, photos, (done, total) => setPhotoUp({ done, total }));
 
       await updateDoc(doc(db, 'properties', id), {
         propertyType,
@@ -179,8 +186,8 @@ export default function EditPropertyPage() {
       setSuccess(true);
       setTimeout(() => router.replace(userProfile?.role === 'admin' ? '/admin/properties' : '/lender'), 1200);
     } catch (err: any) {
-      setError(err.message || t('failed_save'));
-      setSaving(false);
+      setError((ta ? 'சேமிக்க முடியவில்லை. நெட் சரிபார்த்து மீண்டும் முயற்சிக்கவும். ' : 'Could not save. Check your internet and try again. ') + (err?.code ? `(${err.code})` : ''));
+      setSaving(false); setUploading(false); setPhotoUp(null);
     }
   };
 
@@ -287,6 +294,7 @@ export default function EditPropertyPage() {
             </button>
           )}
           <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
+          {videoError && <p className="text-sm text-red-600 mt-2">{videoError}</p>}
           {uploading && (
             <div className="mt-2">
               <div className="flex justify-between text-xs text-gray-500 mb-1">
@@ -367,9 +375,18 @@ export default function EditPropertyPage() {
           <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm">{error}</div>
         )}
 
-        <button onClick={handleSubmit} disabled={saving || compressing || photoBusy} className="btn-primary flex items-center justify-center gap-2">
+        {(compressing || photoBusy) && !saving && (
+          <p className="text-sm text-brand-700 text-center">
+            {ta ? 'புகைப்படம்/வீடியோ தயாராகிறது, கொஞ்சம் காத்திருங்கள்…' : 'Getting your photos/video ready, please wait…'}
+          </p>
+        )}
+        <button onClick={handleSubmit} disabled={saving || compressing || photoBusy} className="btn-primary flex items-center justify-center gap-2 disabled:opacity-60">
           {saving
-            ? <><LoadingSpinner size="sm" /> {uploading ? `${t('uploading')} ${uploadProgress}%...` : t('saving')}</>
+            ? <><LoadingSpinner size="sm" /> {uploading
+                ? (ta ? `வீடியோ பதிவேற்றம் ${uploadProgress}%…` : `Uploading video ${uploadProgress}%…`)
+                : photoUp && photoUp.done < photoUp.total
+                  ? (ta ? `புகைப்படம் ${photoUp.done + 1}/${photoUp.total} பதிவேற்றுகிறோம்…` : `Uploading photo ${photoUp.done + 1} of ${photoUp.total}…`)
+                  : t('saving')}</>
             : <><Save size={16} /> {t('save_changes')}</>
           }
         </button>

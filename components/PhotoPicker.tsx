@@ -8,7 +8,10 @@ import { compressImage, MAX_PHOTOS, PhotoItem } from '@/lib/media';
 export default function PhotoPicker({ value, onChange, onBusy }: {
   value: PhotoItem[]; onChange: (v: PhotoItem[]) => void; onBusy?: (busy: boolean) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const ta = lang === 'ta';
+  const [step, setStep] = useState<{ i: number; n: number } | null>(null);
+  const [skipped, setSkipped] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -19,12 +22,16 @@ export default function PhotoPicker({ value, onChange, onBusy }: {
     if (!files.length) return;
     setBusy(true); onBusy?.(true);
     const added: PhotoItem[] = [];
-    for (const f of files) {
+    let bad = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      setStep({ i: i + 1, n: files.length });
       try {
         const small = await compressImage(f);
         added.push({ file: small, preview: URL.createObjectURL(small) });
-      } catch { /* unreadable image (e.g. HEIC on some browsers): skip it */ }
+      } catch { bad += 1; /* unreadable image (e.g. HEIC on some browsers): skip it */ }
     }
+    setSkipped(bad); setStep(null);
     onChange([...value, ...added]);
     setBusy(false); onBusy?.(false);
   };
@@ -52,6 +59,17 @@ export default function PhotoPicker({ value, onChange, onBusy }: {
           </button>
         )}
       </div>
+      {busy && step && (
+        <div className="mt-2 flex items-center gap-2 text-sm text-brand-700 bg-brand-50 border border-brand-200 rounded-xl px-3 py-2">
+          <span className="h-4 w-4 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+          {ta ? `புகைப்படத்தை சிறிதாக்குகிறோம் ${step.i}/${step.n}…` : `Shrinking photo ${step.i} of ${step.n}…`}
+        </div>
+      )}
+      {!busy && skipped > 0 && (
+        <p className="mt-2 text-sm text-red-600">
+          {ta ? `${skipped} புகைப்படத்தை படிக்க முடியவில்லை. JPG அல்லது PNG-ஆக மீண்டும் போடுங்கள்.` : `${skipped} photo${skipped > 1 ? 's' : ''} couldn't be read. Try again as JPG or PNG.`}
+        </p>
+      )}
       <p className="text-xs text-gray-400 mt-2">{t('photos_hint')}</p>
       <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={add} />
     </div>
