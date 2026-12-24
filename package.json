@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project vaadagaiku-test \"node tests/firestore.rules.test.mjs\"",
+    "test:rules": "npx -y firebase-tools@14 emulators:exec --only firestore,storage --project vaadagaiku-test \"node tests/firestore.rules.test.mjs && node tests/storage.rules.test.mjs\"",
     "migrate:contacts": "node scripts/migrate-contacts.mjs",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android"

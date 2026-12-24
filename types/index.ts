@@ -37,6 +37,8 @@ export interface Property {
   featured: boolean;
   available: boolean;
   verified: boolean;
+  /** Set only when an admin checked the house in person (proof is in visits/). */
+  visitedAt?: FsTime;
   /** Who posted it: the owner (default) or a mediator who charges a fee. */
   postedBy?: 'owner' | 'mediator';
   /** Mediator listings only: the fee the mediator asks to close the deal, e.g. "1 month rent". */
@@ -60,6 +62,21 @@ export interface PropertyContact {
   lng?: number;
   /** When the owner agreed to share this contact with pass holders. */
   consentAt?: FsTime;
+}
+
+/** Admin-only proof of one site visit (visits/{id}). */
+export interface Visit {
+  id: string;
+  propertyId: string;
+  adminUid: string;
+  lat: number;
+  lng: number;
+  accuracyM: number;
+  distanceM?: number;
+  note: string;
+  /** Storage paths, not URLs. */
+  photos: string[];
+  visitedAt?: FsTime;
 }
 
 // ─── Tenant Pass (₹50 → 7 days, up to 5 contacts) ─────────────────────────────

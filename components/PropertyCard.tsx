@@ -11,6 +11,7 @@ import { PosterBadge } from '@/components/MediatorFeeField';
 import { MapPin, Phone, Eye, Lock, Star, ChevronDown, ChevronUp, Home, Building2 } from 'lucide-react';
 import ContactActions from './ContactActions';
 import { detailBadges } from '@/lib/rentDetails';
+import { visitDate } from '@/lib/visits';
 import PaymentModal from './PaymentModal';
 
 interface Props {
@@ -184,7 +185,7 @@ export default function PropertyCard({
           {/* Verified badge — bottom right */}
           {property.verified && (
             <div className="absolute bottom-2 right-2 bg-green-700 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-              {t('verified_badge')}
+              {property.visitedAt ? `${t('visited_badge')} · ${visitDate(property.visitedAt, lang)}` : t('verified_badge')}
             </div>
           )}
 

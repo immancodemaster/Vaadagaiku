@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { Property } from '@/types';
+import { visitDate } from '@/lib/visits';
 import { useRouter } from 'next/navigation';
 import { MapPin, X, Star, Eye, Home, Building2, Lock } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -72,7 +73,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
           {property.verified && (
             <div className="mx-4 mt-2 bg-green-50 border border-green-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
               <span className="text-lg">✅</span>
-              <span className="text-green-800 text-sm font-semibold">{t('verified_by')}</span>
+              <span className="text-green-800 text-sm font-semibold">{property.visitedAt ? `${t('visited_by')} · ${visitDate(property.visitedAt, lang)}` : t('verified_by')}</span>
             </div>
           )}
 

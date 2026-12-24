@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, deleteDoc, deleteField } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
 import { withPrivateLocation, contactRef } from '@/lib/contacts';
+import VerifyVisitForm, { VisitProof } from '@/components/VerifyVisitForm';
 
 type Filter = 'all' | 'verified' | 'unverified' | 'occupied' | 'location';
 
@@ -17,6 +18,8 @@ export default function AdminProperties() {
   const [filter, setFilter]         = useState<Filter>('all');
   const [search, setSearch]         = useState('');
   const [loading, setLoading]       = useState(true);
+  const [visiting, setVisiting]     = useState<Property | null>(null);
+  const [proofOf, setProofOf]       = useState<Property | null>(null);
 
   const load = async () => {
     const snap = await getDocs(collection(db, 'properties'));
@@ -28,13 +31,13 @@ export default function AdminProperties() {
 
   useEffect(() => { load(); }, []);
 
-  const verify = async (id: string, current: boolean) => {
+  // Verifying needs a site visit (VerifyVisitForm). Removing the badge keeps the old visit proof.
+  const unverify = async (id: string, title: string) => {
+    if (!window.confirm(`Remove the verified badge from "${title}"?`)) return;
     await updateDoc(doc(db, 'properties', id), {
-      verified: !current,
-      verifiedAt: !current ? serverTimestamp() : null,
-      verifiedBy: !current ? (firebaseUser?.uid ?? '') : '',
+      verified: false, verifiedAt: null, verifiedBy: '', visitedAt: deleteField(),
     });
-    setProperties((prev) => prev.map((p) => p.id === id ? { ...p, verified: !current } : p));
+    setProperties((prev) => prev.map((p) => p.id === id ? { ...p, verified: false, visitedAt: undefined } : p));
   };
 
   const toggleFeatured = async (id: string, current: boolean) => {
@@ -171,16 +174,29 @@ export default function AdminProperties() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-center gap-1">
-                        <button
-                          onClick={() => verify(p.id, !!p.verified)}
-                          className={`px-2 py-1 rounded-lg text-xs font-semibold border transition-colors ${
-                            p.verified
-                              ? 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-red-50 hover:text-red-600'
-                              : 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100'
-                          }`}
-                        >
-                          {p.verified ? 'Unverify' : '✅ Verify'}
-                        </button>
+                        {p.visitedAt ? (
+                          <button
+                            onClick={() => setProofOf(p)}
+                            className="px-2 py-1 rounded-lg text-xs font-semibold border bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100"
+                          >
+                            📷 Proof
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setVisiting(p)}
+                            className="px-2 py-1 rounded-lg text-xs font-semibold border bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100"
+                          >
+                            {p.verified ? '📍 Add visit' : '✅ Verify'}
+                          </button>
+                        )}
+                        {p.verified && (
+                          <button
+                            onClick={() => unverify(p.id, p.title)}
+                            className="px-2 py-1 rounded-lg text-xs font-semibold border bg-gray-100 text-gray-600 border-gray-200 hover:bg-red-50 hover:text-red-600"
+                          >
+                            Unverify
+                          </button>
+                        )}
                         <button
                           onClick={() => toggleFeatured(p.id, !!p.featured)}
                           className={`px-2 py-1 rounded-lg text-xs font-semibold border transition-colors ${
@@ -233,6 +249,20 @@ export default function AdminProperties() {
           </div>
         </div>
       )}
+
+      {visiting && firebaseUser && (
+        <VerifyVisitForm
+          property={visiting}
+          adminUid={firebaseUser.uid}
+          onClose={() => setVisiting(null)}
+          onSaved={() => {
+            const id = visiting.id;
+            setProperties((prev) => prev.map((p) => p.id === id ? { ...p, verified: true, visitedAt: new Date() } : p));
+            setVisiting(null);
+          }}
+        />
+      )}
+      {proofOf && <VisitProof property={proofOf} onClose={() => setProofOf(null)} />}
     </div>
   );
 }

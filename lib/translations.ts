@@ -77,6 +77,8 @@ const T = {
 
     // Property Detail Modal
     verified_by: 'Verified by Vaadagaiku Team',
+    visited_badge: '✅ Visited',
+    visited_by: 'Checked in person by Vaadagaiku Team',
     property_occupied: 'This property is now Occupied',
     occupied_desc: 'The owner has marked it as no longer available',
     contact_details: 'Contact Details',
@@ -375,6 +377,8 @@ const T = {
 
     // Property Detail Modal
     verified_by: 'வாடகைக்கு குழுவால் சரிபார்க்கப்பட்டது',
+    visited_badge: '✅ நேரில் பார்த்தது',
+    visited_by: 'நேரில் பார்த்து சரிபார்த்தது',
     property_occupied: 'இந்த இடம் ஏற்கனவே வாடகைக்கு விடப்பட்டது',
     occupied_desc: 'உரிமையாளர் இனி கிடைக்காது என்று குறித்துள்ளார்',
     contact_details: 'தொடர்பு விவரங்கள்',

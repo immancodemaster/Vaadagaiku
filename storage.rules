@@ -1,10 +1,12 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Only owners (lenders) and admins upload listing videos and photos; tenants cannot (storage cost abuse).
+    function role() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
+    }
+    // Owners (lenders), mediators and admins upload listing videos and photos; tenants cannot (storage cost abuse).
     function canUpload() {
-      return request.auth != null
-        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['lender', 'admin'];
+      return request.auth != null && role() in ['lender', 'mediator', 'admin'];
     }
     match /properties/{userId}/{allPaths=**} {
       allow read: if request.auth != null;
@@ -15,6 +17,14 @@ service firebase.storage {
             || (request.resource.contentType.matches('image/.*') && request.resource.size < 3 * 1024 * 1024));
       allow delete: if request.auth != null
         && request.auth.uid == userId;
+    }
+    // Site-visit proof: admins only, and never changed after upload.
+    match /visits/{propertyId}/{fileName} {
+      allow read: if request.auth != null && role() == 'admin';
+      allow create: if request.auth != null && role() == 'admin'
+        && resource == null
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.size < 3 * 1024 * 1024;
     }
   }
 }

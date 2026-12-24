@@ -60,7 +60,7 @@ console.log('Listings');
 await t('tenant cannot create listing', assertFails(setDoc(doc(T1, 'properties/p9'), { userId: 'tenant1', verified: false })));
 await t('lender cannot put phone on public doc', assertFails(setDoc(doc(L, 'properties/p8'), { userId: 'lender1', verified: false, phone: '1' })));
 const b = writeBatch(L);
-b.set(doc(L, 'properties/p2'), { userId: 'lender1', title: 'Shop', verified: false, views: 0 });
+b.set(doc(L, 'properties/p2'), { userId: 'lender1', title: 'Shop', rent: 5000, location: 'Thanjavur', propertyType: 'commercial', verified: false, views: 0 });
 b.set(doc(L, 'properties/p2/private/contact'), { phone: '9', address: 'x' });
 await t('lender creates listing + contact in one batch', assertSucceeds(b.commit()));
 await t('lender cannot put GPS on public doc', assertFails(setDoc(doc(L, 'properties/p6'), { userId: 'lender1', verified: false, lat: 10.78, lng: 79.13 })));
@@ -94,6 +94,27 @@ await t('tenant increments views', assertSucceeds(updateDoc(doc(T1, 'properties/
 await t('tenant cannot set views to 1000', assertFails(updateDoc(doc(T1, 'properties/p1'), { views: 1000 })));
 await t('admin verifies listing', assertSucceeds(updateDoc(doc(A, 'properties/p1'), { verified: true })));
 await t('admin marks deal happy', assertSucceeds(updateDoc(doc(A, 'payments/pass_x'), { happy: true })));
+
+console.log('Visit proof');
+const visit = (over = {}) => ({ propertyId: 'p1', adminUid: 'admin1', lat: 10.78, lng: 79.13, accuracyM: 12, distanceM: 30, note: 'ok', photos: ['visits/p1/1_0.jpg'], visitedAt: serverTimestamp(), ...over });
+const vb = writeBatch(A);
+vb.set(doc(A, 'visits/v1'), visit());
+vb.update(doc(A, 'properties/p1'), { verified: true, visitedAt: serverTimestamp() });
+await t('admin saves a visit and verifies in one batch', assertSucceeds(vb.commit()));
+await t('admin lists visits of a listing', assertSucceeds(getDocs(query(collection(A, 'visits'), where('propertyId', '==', 'p1')))));
+await t('visit without a photo is rejected', assertFails(setDoc(doc(A, 'visits/v2'), visit({ photos: [] }))));
+await t('visit with 4 photos is rejected', assertFails(setDoc(doc(A, 'visits/v2'), visit({ photos: ['a', 'b', 'c', 'd'] }))));
+await t('visit without GPS is rejected', assertFails(setDoc(doc(A, 'visits/v2'), visit({ lat: null }))));
+await t('visit cannot be back-dated', assertFails(setDoc(doc(A, 'visits/v2'), visit({ visitedAt: new Date(0) }))));
+await t('visit cannot name another admin', assertFails(setDoc(doc(A, 'visits/v2'), visit({ adminUid: 'admin2' }))));
+await t('visit needs a real listing', assertFails(setDoc(doc(A, 'visits/v2'), visit({ propertyId: 'nope' }))));
+await t('saved visit cannot be edited', assertFails(updateDoc(doc(A, 'visits/v1'), { note: 'changed' })));
+await t('tenant WITH unlock cannot read visit proof', assertFails(getDoc(doc(T1, 'visits/v1'))));
+await t('owner cannot read visit proof', assertFails(getDoc(doc(L, 'visits/v1'))));
+await t('logged-out cannot read visit proof', assertFails(getDoc(doc(anon, 'visits/v1'))));
+await t('owner cannot create a visit', assertFails(setDoc(doc(L, 'visits/v3'), visit({ adminUid: 'lender1' }))));
+await t('owner cannot set a visit date', assertFails(updateDoc(doc(L, 'properties/p1'), { visitedAt: new Date(0) })));
+await t('owner can still edit a visited listing', assertSucceeds(updateDoc(doc(L, 'properties/p1'), { rent: 5500 })));
 
 console.log('Settings');
 await t('anyone can read settings', assertSucceeds(getDoc(doc(anon, 'settings/app'))));

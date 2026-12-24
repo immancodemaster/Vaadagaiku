@@ -137,6 +137,25 @@ service cloud.firestore {
       }
     }
 
+    // ─── Site-visit proof (GPS, photo paths, note) ────────────────────────────
+    // Kept out of properties/{id}/private: tenants who unlock a contact can read that.
+    // Admins only, and a saved visit is never edited. The listing itself carries just `visitedAt`.
+    match /visits/{visitId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['propertyId', 'adminUid', 'lat', 'lng', 'accuracyM', 'distanceM', 'note', 'photos', 'visitedAt'])
+        && request.resource.data.adminUid == uid()
+        && exists(/databases/$(database)/documents/properties/$(request.resource.data.propertyId))
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.accuracyM is number
+        && request.resource.data.get('distanceM', 0) is number
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.photos is list && request.resource.data.photos.size() >= 1 && request.resource.data.photos.size() <= 3
+        && request.resource.data.visitedAt == request.time;
+      allow update, delete: if false;
+    }
+
     // ─── Payments / passes / unlocks: written ONLY by the server (Admin SDK) ──
     match /payments/{paymentId} {
       allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
