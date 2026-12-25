@@ -140,7 +140,7 @@ export default function SavedPage() {
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-1">
-                    <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">{p.title}</p>
+                    <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-1 min-w-0">{p.title}</p>
                     <p className="text-brand-500 font-bold text-sm whitespace-nowrap">₹{p.rent.toLocaleString('en-IN')}</p>
                   </div>
                   <div className="flex items-center gap-1 text-gray-500 text-xs mt-1">
