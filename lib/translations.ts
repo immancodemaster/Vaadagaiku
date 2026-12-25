@@ -312,6 +312,12 @@ const T = {
     wa_code_expired: 'The code expired. Please try again.',
     wa_try_again: 'Try again',
     wa_login_failed: 'WhatsApp login failed. Please try again or use OTP.',
+    a2hs_title: 'Add Vaadagaiku to your home screen',
+    a2hs_desc: 'Come back in one tap to see new houses and your saved ones.',
+    a2hs_add: 'Add to home screen',
+    a2hs_android: 'Tap ⋮ (top right) → "Add to Home screen".',
+    a2hs_ios: 'Tap Share ⬆ → "Add to Home Screen".',
+    a2hs_inapp: 'Open this page in Chrome to add it to your home screen.',
   },
 
   ta: {
@@ -625,6 +631,12 @@ const T = {
     wa_code_expired: 'Code காலாவதியானது. மீண்டும் முயலுங்கள்.',
     wa_try_again: 'மீண்டும் முயல்',
     wa_login_failed: 'WhatsApp உள்நுழைவு தோல்வி. மீண்டும் முயலுங்கள் அல்லது OTP பயன்படுத்துங்கள்.',
+    a2hs_title: 'வாடகைக்கு-வை Home screen-ல் சேருங்கள்',
+    a2hs_desc: 'புதிய வீடுகளையும் சேமித்த வீடுகளையும் ஒரே tap-ல் திரும்ப பார்க்கலாம்.',
+    a2hs_add: 'Home screen-ல் சேர்',
+    a2hs_android: '⋮ (மேலே வலது) அழுத்தி → "Add to Home screen".',
+    a2hs_ios: 'Share ⬆ அழுத்தி → "Add to Home Screen".',
+    a2hs_inapp: 'Home screen-ல் சேர்க்க இந்த பக்கத்தை Chrome-ல் திறங்கள்.',
   },
 } as const;
 
