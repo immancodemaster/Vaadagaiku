@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAppSettings } from '@/hooks/useAppSettings';
 
 // Chrome's install prompt event; caught early (InstallPromptCatcher in the root layout) and kept here.
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
@@ -11,7 +12,6 @@ declare global {
 }
 
 const DISMISS_KEY = 'vg_a2hs_dismissed';
-const DISMISS_DAYS = 14;
 
 /** Root layout: remembers Chrome's install prompt so the card can show it later. */
 export function InstallPromptCatcher() {
@@ -32,17 +32,19 @@ export function InstallPromptCatcher() {
 export default function AddToHomeCard() {
   const { firebaseUser, userProfile } = useAuth();
   const { t } = useLanguage();
+  const { settings, loading: settingsLoading } = useAppSettings();
   const [show, setShow] = useState(false);
   const [canPrompt, setCanPrompt] = useState(false);
   const [env, setEnv] = useState<'inapp' | 'ios' | 'android' | 'other'>('other');
 
   useEffect(() => {
-    if (!firebaseUser || userProfile?.role !== 'tenant') return;
+    if (settingsLoading || !firebaseUser || userProfile?.role !== 'tenant') return;
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
     if (standalone) return;
     try {
       const at = Number(localStorage.getItem(DISMISS_KEY) || 0);
-      if (at && Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000) return;
+      // Admin sets the wait in days (settings/app.homeCardDays); 0 = show again on the next visit.
+      if (at && Date.now() - at < settings.homeCardDays * 24 * 60 * 60 * 1000) return;
     } catch {}
     const ua = navigator.userAgent;
     setEnv(/Instagram|FBAN|FBAV|FB_IAB/i.test(ua) ? 'inapp' : /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : 'other');
@@ -51,7 +53,7 @@ export default function AddToHomeCard() {
     window.addEventListener('vg-install-ready', onReady);
     setShow(true);
     return () => window.removeEventListener('vg-install-ready', onReady);
-  }, [firebaseUser, userProfile]);
+  }, [firebaseUser, userProfile, settingsLoading, settings.homeCardDays]);
 
   if (!show) return null;
 

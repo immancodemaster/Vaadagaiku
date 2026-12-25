@@ -11,6 +11,8 @@ export interface AppSettings {
   freeUntil: number | null;
   /** Reserved for later: owner-side paid features (₹99 Boost). */
   ownerPaymentsEnabled: boolean;
+  /** Days before the "Add to home screen" card shows again after a tenant closes it (0 = next visit). */
+  homeCardDays: number;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -18,6 +20,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   freeDailyLimit: 5,
   freeUntil: null,
   ownerPaymentsEnabled: false,
+  homeCardDays: 14,
 };
 
 export function parseSettings(data: Record<string, unknown> | undefined | null): AppSettings {
@@ -30,6 +33,7 @@ export function parseSettings(data: Record<string, unknown> | undefined | null):
       typeof freeUntil === 'number' ? freeUntil :
       freeUntil && typeof freeUntil.toMillis === 'function' ? freeUntil.toMillis() : null,
     ownerPaymentsEnabled: data.ownerPaymentsEnabled === true,
+    homeCardDays: typeof data.homeCardDays === 'number' && data.homeCardDays >= 0 ? Math.min(365, Math.round(data.homeCardDays)) : 14,
   };
 }
 

@@ -15,6 +15,7 @@ export default function AdminSettingsCard() {
   const [passRequired, setPassRequired] = useState(true);
   const [limit, setLimit] = useState(5);
   const [until, setUntil] = useState('');
+  const [homeDays, setHomeDays] = useState(14);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -23,6 +24,7 @@ export default function AdminSettingsCard() {
     setPassRequired(settings.tenantPassRequired);
     setLimit(settings.freeDailyLimit);
     setUntil(toDateInput(settings.freeUntil));
+    setHomeDays(settings.homeCardDays);
   }, [loading, settings]);
 
   const save = async () => {
@@ -35,6 +37,7 @@ export default function AdminSettingsCard() {
         freeDailyLimit: Math.max(1, Math.min(50, Math.round(limit) || 5)),
         freeUntil,
         ownerPaymentsEnabled: false,
+        homeCardDays: Math.max(0, Math.min(365, Math.round(homeDays) || 0)),
         updatedAt: serverTimestamp(),
       }, { merge: true });
       setMsg('Saved ✅');
@@ -88,6 +91,13 @@ export default function AdminSettingsCard() {
               <span className="block text-xs text-gray-500">Coming later — owners list free for now.</span>
             </span>
             <input type="checkbox" checked={false} disabled className="h-5 w-5" />
+          </label>
+
+          <label className="block text-sm border-t border-gray-100 pt-4">
+            <span className="font-medium text-gray-900">📲 "Add to home screen" card: show again after (days)</span>
+            <span className="block text-xs text-gray-500">After a tenant closes it with ✕. 0 = show again on the next visit.</span>
+            <input type="number" min={0} max={365} value={homeDays} onChange={(e) => setHomeDays(Number(e.target.value))}
+              className="input-field mt-1 !w-32" />
           </label>
 
           <div className="flex items-center gap-3">
