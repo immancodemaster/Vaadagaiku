@@ -17,6 +17,7 @@ import FilterBar from '@/components/FilterBar';
 import { EMPTY_DETAIL_FILTERS, DetailFilters, matchesDetails } from '@/lib/rentDetails';
 import PropertyCard from '@/components/PropertyCard';
 import PropertyDetailModal from '@/components/PropertyDetailModal';
+import AddToHomeCard from '@/components/AddToHomeCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Home, Megaphone } from 'lucide-react';
 import Link from 'next/link';
@@ -124,6 +125,7 @@ export default function TenantPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <AppTour role="tenant" />
+      <AddToHomeCard />
       {passNotice && (
         <div className="mx-4 mt-3 bg-green-50 border border-green-200 text-green-800 text-sm rounded-xl px-4 py-2 flex justify-between gap-2">
           <span>{passNotice}</span>
