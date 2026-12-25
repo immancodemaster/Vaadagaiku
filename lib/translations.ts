@@ -297,6 +297,21 @@ const T = {
     new_video: 'New video',
     replace_video: 'Replace video',
     upload_video: 'Upload video',
+    // WhatsApp login
+    link_logging_in: 'Logging you in…',
+    link_used: 'This login link was already used. Please ask for a new link or log in below.',
+    link_expired: 'This login link has expired. Please ask for a new link or log in below.',
+    link_invalid: 'This login link is not valid. Please log in below.',
+    link_go_login: 'Go to login',
+    wa_login_btn: 'Login with WhatsApp',
+    wa_or: 'or use OTP',
+    wa_login_title: 'Login with WhatsApp',
+    wa_login_help: 'Tap the button below. WhatsApp opens with a code typed in. Just press Send, then come back here.',
+    wa_open: 'Open WhatsApp and send',
+    wa_waiting: 'Waiting for your WhatsApp message…',
+    wa_code_expired: 'The code expired. Please try again.',
+    wa_try_again: 'Try again',
+    wa_login_failed: 'WhatsApp login failed. Please try again or use OTP.',
   },
 
   ta: {
@@ -595,6 +610,21 @@ const T = {
     new_video: 'புதிய வீடியோ',
     replace_video: 'வீடியோவை மாற்று',
     upload_video: 'வீடியோ பதிவேற்று',
+    // WhatsApp login
+    link_logging_in: 'உள்நுழைகிறது…',
+    link_used: 'இந்த லிங்க் ஏற்கனவே பயன்படுத்தப்பட்டது. புதிய லிங்க் கேளுங்கள் அல்லது கீழே உள்நுழையுங்கள்.',
+    link_expired: 'இந்த லிங்க் காலாவதியானது. புதிய லிங்க் கேளுங்கள் அல்லது கீழே உள்நுழையுங்கள்.',
+    link_invalid: 'இந்த லிங்க் சரியில்லை. கீழே உள்நுழையுங்கள்.',
+    link_go_login: 'உள்நுழைய செல்',
+    wa_login_btn: 'WhatsApp மூலம் உள்நுழை',
+    wa_or: 'அல்லது OTP',
+    wa_login_title: 'WhatsApp மூலம் உள்நுழை',
+    wa_login_help: 'கீழே உள்ள பட்டனை அழுத்துங்கள். WhatsApp-ல் ஒரு code தயாராக இருக்கும். Send அழுத்திவிட்டு இங்கே திரும்பி வாருங்கள்.',
+    wa_open: 'WhatsApp திறந்து அனுப்பு',
+    wa_waiting: 'உங்கள் WhatsApp மெசேஜுக்காக காத்திருக்கிறது…',
+    wa_code_expired: 'Code காலாவதியானது. மீண்டும் முயலுங்கள்.',
+    wa_try_again: 'மீண்டும் முயல்',
+    wa_login_failed: 'WhatsApp உள்நுழைவு தோல்வி. மீண்டும் முயலுங்கள் அல்லது OTP பயன்படுத்துங்கள்.',
   },
 } as const;
 
