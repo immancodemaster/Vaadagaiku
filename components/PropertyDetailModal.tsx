@@ -134,7 +134,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
           <div className="px-4 py-4">
             {/* Title + Rent */}
             <div className="flex items-start justify-between gap-2 mb-2">
-              <h2 className="font-bold text-gray-900 text-lg leading-tight flex-1">{property.title}</h2>
+              <h2 className="font-bold text-gray-900 text-lg leading-tight flex-1 min-w-0 break-words">{property.title}</h2>
               <div className="text-brand-500 font-bold text-lg whitespace-nowrap">
                 ₹{property.rent.toLocaleString('en-IN')}
                 <span className="text-gray-400 font-normal text-xs">{t('per_month')}</span>

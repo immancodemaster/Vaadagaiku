@@ -70,7 +70,7 @@ export default function AdminUsers() {
       {loading ? (
         <div className="text-center py-10 text-gray-400">Loading...</div>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 font-medium">
               <tr>
