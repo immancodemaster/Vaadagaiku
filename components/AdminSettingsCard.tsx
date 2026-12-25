@@ -94,7 +94,7 @@ export default function AdminSettingsCard() {
           </label>
 
           <label className="block text-sm border-t border-gray-100 pt-4">
-            <span className="font-medium text-gray-900">📲 "Add to home screen" card: show again after (days)</span>
+            <span className="font-medium text-gray-900">📲 &ldquo;Add to home screen&rdquo; card: show again after (days)</span>
             <span className="block text-xs text-gray-500">After a tenant closes it with ✕. 0 = show again on the next visit.</span>
             <input type="number" min={0} max={365} value={homeDays} onChange={(e) => setHomeDays(Number(e.target.value))}
               className="input-field mt-1 !w-32" />
