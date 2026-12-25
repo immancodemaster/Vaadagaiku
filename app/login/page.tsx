@@ -19,7 +19,19 @@ declare global {
   interface Window { recaptchaVerifier: RecaptchaVerifier | null; }
 }
 
-type Step = 'role' | 'phone' | 'otp' | 'name';
+type Step = 'role' | 'phone' | 'otp' | 'name' | 'wa';
+type WaLogin = { code: string; secret: string; number: string; expiresAt: number };
+
+// "Login with WhatsApp" shows only when our WhatsApp login number is set up (no SMS cost).
+const WA_ENABLED = !!process.env.NEXT_PUBLIC_WA_LOGIN_NUMBER;
+const WA_KEY = 'vg_wa_login';
+
+// Where to go after login, e.g. back to the listing a tenant was viewing. Our own pages only.
+const safeNext = (v: string | null | undefined) =>
+  v && /^\/(tenant|lender|mediator)(\/[A-Za-z0-9_\-/]*)?(\?[A-Za-z0-9_=&\-]*)?$/.test(v) ? v : null;
+const homeFor = (r: string) => (r === 'admin' ? '/admin' : r === 'lender' ? '/lender' : r === 'mediator' ? '/mediator' : '/tenant');
+// Use the return path only when it is inside this role's own area.
+const destFor = (r: string, next: string | null) => (next && next.startsWith(homeFor(r)) ? next : homeFor(r));
 type Role = 'tenant' | 'lender' | 'mediator';
 
 export default function LoginPage() {
@@ -31,6 +43,9 @@ export default function LoginPage() {
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState('');
   const [countdown, setCountdown] = useState(0);
+  const [wa, setWa]               = useState<WaLogin | null>(null);
+  const waPolling = useRef(false);
+  const nextRef = useRef<string | null>(null);
   const confirmationRef = useRef<ConfirmationResult | null>(null);
   // 'mc' = OTP sent through our server (Message Central); 'firebase' = Firebase phone auth.
   const otpViaRef = useRef<'mc' | 'firebase'>('firebase');
@@ -41,18 +56,93 @@ export default function LoginPage() {
   // Redirect if already logged in with a profile
   useEffect(() => {
     if (!authLoading && firebaseUser && userProfile) {
-      if (userProfile.role === 'admin') router.replace('/admin');
-      else if (userProfile.role === 'lender') router.replace('/lender');
-      else if (userProfile.role === 'mediator') router.replace('/mediator');
-      else router.replace('/tenant');
+      if (nextRef.current === null) nextRef.current = safeNext(new URLSearchParams(window.location.search).get('next'));
+      router.replace(destFor(userProfile.role, nextRef.current));
     }
   }, [authLoading, firebaseUser, userProfile, router]);
 
   // Coming from "Contact owner" (/login?role=tenant): skip the role step.
   useEffect(() => {
-    const r = new URLSearchParams(window.location.search).get('role');
+    const params = new URLSearchParams(window.location.search);
+    nextRef.current = safeNext(params.get('next'));
+    const r = params.get('role');
     if (r === 'tenant' || r === 'lender' || r === 'mediator') { setRole(r); setStep('phone'); }
   }, []);
+
+  // Came back after WhatsApp reloaded this page: carry on waiting for the same code.
+  useEffect(() => {
+    if (!WA_ENABLED) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(WA_KEY) || 'null');
+      if (saved?.code && Date.now() < saved.expiresAt && (saved.role === 'tenant' || saved.role === 'lender' || saved.role === 'mediator')) {
+        setRole(saved.role);
+        if (saved.next) nextRef.current = safeNext(saved.next);
+        setWa({ code: saved.code, secret: saved.secret, number: saved.number, expiresAt: saved.expiresAt });
+        setStep('wa');
+      } else localStorage.removeItem(WA_KEY);
+    } catch {}
+  }, []);
+
+  const clearWa = () => { try { localStorage.removeItem(WA_KEY); } catch {} };
+
+  const startWaLogin = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/wa-login/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ next: nextRef.current ?? (role ? homeFor(role) : null) }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!body.enabled || !body.code) { setError(t('wa_login_failed')); return; }
+      const next: WaLogin = { code: body.code, secret: body.secret, number: body.number, expiresAt: body.expiresAt };
+      try { localStorage.setItem(WA_KEY, JSON.stringify({ ...next, role, next: nextRef.current })); } catch {}
+      setWa(next);
+      setStep('wa');
+    } catch {
+      setError(t('wa_login_failed'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const pollWa = async () => {
+    if (!wa || waPolling.current) return;
+    waPolling.current = true;
+    try {
+      const res = await fetch('/api/wa-login/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: wa.code, secret: wa.secret }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (body.status === 'verified' && body.token) {
+        clearWa();
+        setWa(null);
+        if (auth.currentUser) await signOut(auth);
+        const result = await signInWithCustomToken(auth, body.token);
+        const snap = await getDoc(doc(db, 'users', result.user.uid));
+        if (!snap.exists()) setStep('name'); // new user — ask for name; existing users are redirected
+      } else if (body.status === 'expired' || (body.status === 'pending' && Date.now() > wa.expiresAt)) {
+        clearWa(); setWa(null); setStep('phone'); setError(t('wa_code_expired'));
+      } else if (body.status === 'invalid') {
+        clearWa(); setWa(null); setStep('phone'); setError(t('wa_login_failed'));
+      }
+    } catch {
+      // network blip: the next poll tries again
+    } finally {
+      waPolling.current = false;
+    }
+  };
+
+  // While waiting, check every few seconds, and at once when they come back from WhatsApp.
+  useEffect(() => {
+    if (step !== 'wa' || !wa) return;
+    const id = setInterval(pollWa, 2500);
+    const onVisible = () => { if (document.visibilityState === 'visible') pollWa(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, wa]);
 
   // Already verified the phone earlier but left before saving a name: finish signup
   // without a new OTP (each OTP SMS costs money).
@@ -235,7 +325,7 @@ export default function LoginPage() {
       });
       await refreshProfile();
       trackPixel('CompleteRegistration', { content_name: role === 'lender' ? 'owner' : role === 'mediator' ? 'mediator' : 'tenant' });
-      router.replace(role === 'lender' ? '/lender' : role === 'mediator' ? '/mediator' : '/tenant');
+      router.replace(destFor(role!, nextRef.current));
     } catch {
       setError(t('failed_save'));
     } finally {
@@ -326,6 +416,21 @@ export default function LoginPage() {
             </h2>
             <p className="text-gray-500 text-sm mb-6">{t('sign_in_mobile')}</p>
 
+            {WA_ENABLED && (
+              <>
+                <button
+                  onClick={startWaLogin}
+                  disabled={loading}
+                  className="w-full py-3 rounded-xl font-semibold text-white bg-[#25D366] hover:bg-[#1ebe5b] flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {loading ? <LoadingSpinner size="sm" /> : <>💬 {t('wa_login_btn')}</>}
+                </button>
+                <div className="flex items-center gap-3 my-5 text-gray-400 text-xs">
+                  <div className="flex-1 h-px bg-gray-200" /> {t('wa_or')} <div className="flex-1 h-px bg-gray-200" />
+                </div>
+              </>
+            )}
+
             {inAppBrowser() && (
               <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-4">
                 <p className="text-amber-800 text-sm">{t('inapp_login_note')}</p>
@@ -367,6 +472,29 @@ export default function LoginPage() {
               <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline">Privacy</a> &amp;{' '}
               <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline">Terms</a> apply
             </p>
+          </div>
+        )}
+
+        {/* ── WhatsApp login: send the code, then wait here ── */}
+        {step === 'wa' && wa && (
+          <div className="card p-6 text-center">
+            <button onClick={() => { clearWa(); setWa(null); setStep('phone'); setError(''); }} className="text-brand-500 text-sm font-medium mb-4 flex items-center gap-1">
+              ← {t('back')}
+            </button>
+            <h2 className="text-xl font-bold text-gray-900 mb-1">{t('wa_login_title')}</h2>
+            <p className="text-gray-500 text-sm mb-5">{t('wa_login_help')}</p>
+            <div className="text-3xl font-bold tracking-widest text-gray-900 mb-5">{wa.code}</div>
+            <a
+              href={`https://wa.me/${wa.number}?text=${encodeURIComponent(`Vaadagaiku login code: ${wa.code}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="block w-full py-3 rounded-xl font-semibold text-white bg-[#25D366] hover:bg-[#1ebe5b] mb-5"
+            >
+              💬 {t('wa_open')}
+            </a>
+            <div className="flex items-center justify-center gap-2 text-gray-500 text-sm">
+              <LoadingSpinner size="sm" /> {t('wa_waiting')}
+            </div>
           </div>
         )}
 

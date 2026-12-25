@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { Property } from '@/types';
 import { withPrivateLocation, contactRef } from '@/lib/contacts';
+import { authedPost } from '@/lib/api';
 
 type Filter = 'all' | 'verified' | 'unverified' | 'occupied' | 'location';
 
@@ -17,6 +18,8 @@ export default function AdminProperties() {
   const [filter, setFilter]         = useState<Filter>('all');
   const [search, setSearch]         = useState('');
   const [loading, setLoading]       = useState(true);
+  const [waLink, setWaLink]         = useState<{ url: string; phone: string; name: string; moved: boolean; role: string } | null>(null);
+  const [waBusy, setWaBusy]         = useState<string | null>(null);
 
   const load = async () => {
     const snap = await getDocs(collection(db, 'properties'));
@@ -47,6 +50,29 @@ export default function AdminProperties() {
     await updateDoc(doc(db, 'properties', id), { available: !current });
     setProperties((prev) => prev.map((p) => p.id === id ? { ...p, available: !current } : p));
   };
+
+  // One-time WhatsApp login link for the owner of an assisted listing (no SMS cost).
+  // Moves the listing into the owner's own account so it shows on their page.
+  const makeOwnerLink = async (p: Property) => {
+    if (p.userId === firebaseUser?.uid &&
+        !window.confirm(`Move "${p.title}" to the owner's own account and make a WhatsApp login link?`)) return;
+    setWaBusy(p.id);
+    try {
+      const r = await authedPost<{ url: string; phone: string; name: string; moved: boolean; role: string }>('/api/login-link/create', { propertyId: p.id });
+      setWaLink(r);
+      if (r.moved) setProperties((prev) => prev.map((x) => x.id === p.id ? { ...x, userId: 'owner' } : x));
+      navigator.clipboard?.writeText(r.url).catch(() => {});
+    } catch (e: any) {
+      window.alert(e?.message || 'Could not make the link');
+    } finally {
+      setWaBusy(null);
+    }
+  };
+
+  const waMessage = (l: { url: string; name: string }) =>
+    `Vanakkam ${l.name}! 🏠 Ungal veedu Vaadagaiku la list aagiduchu.\n` +
+    `Intha link tap panni login pannunga (OTP vendam), ungal listing-a paakalaam, rent maathalaam, rent aanathum "Occupied" podalaam:\n${l.url}\n` +
+    `(Link 7 naal valid, oru thadava mattum use aagum.)`;
 
   const remove = async (id: string, title: string) => {
     if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
@@ -205,6 +231,16 @@ export default function AdminProperties() {
                             ✏️
                           </button>
                         )}
+                        {(p as any).assisted && (
+                          <button
+                            onClick={() => makeOwnerLink(p)}
+                            disabled={waBusy === p.id}
+                            title="WhatsApp login link for the owner"
+                            className="px-2 py-1 rounded-lg text-xs font-semibold border bg-green-50 text-green-700 border-green-200 hover:bg-green-100 disabled:opacity-50"
+                          >
+                            {waBusy === p.id ? '…' : '💬 Link'}
+                          </button>
+                        )}
                         <button
                           onClick={() => remove(p.id, p.title)}
                           className="px-2 py-1 rounded-lg text-xs font-semibold border bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
@@ -231,6 +267,27 @@ export default function AdminProperties() {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+      {waLink && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[min(28rem,calc(100%-2rem))] bg-white rounded-2xl shadow-xl border border-gray-200 p-4">
+          <div className="flex justify-between items-start mb-2">
+            <p className="font-semibold text-gray-900 text-sm">Login link for {waLink.name} (+91 {waLink.phone})</p>
+            <button onClick={() => setWaLink(null)} className="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+          </div>
+          <p className="text-xs text-gray-500 mb-1">Copied. One use, valid 7 days.{waLink.moved ? ' Listing moved to the owner account.' : ''}</p>
+          {waLink.role !== 'lender' && (
+            <p className="text-xs text-amber-700 mb-1">This number already has a {waLink.role} account; the link opens that account.</p>
+          )}
+          <p className="text-xs text-gray-700 break-all bg-gray-50 rounded-lg p-2 mb-3">{waLink.url}</p>
+          <a
+            href={`https://wa.me/91${waLink.phone}?text=${encodeURIComponent(waMessage(waLink))}`}
+            target="_blank"
+            rel="noreferrer"
+            className="block text-center w-full py-2.5 rounded-xl font-semibold text-white bg-[#25D366] hover:bg-[#1ebe5b] text-sm"
+          >
+            💬 Send on WhatsApp
+          </a>
         </div>
       )}
     </div>
