@@ -33,3 +33,9 @@ subscribe to the `messages` field.
 ### Data
 `loginLinks/{sha256(token)}` and `waLogins/{code}` are server-only (catch-all rule denies the browser).
 No Firestore rule change needed.
+
+## Return to the listing
+"Contact owner" sends guests to `/login?role=tenant&next=/tenant?open=<propertyId>`. After OTP or WhatsApp
+login (and the name step for new users) they land back on `/tenant`, which reopens that listing. The backup
+WhatsApp reply link carries the same path, so it works even if WhatsApp opens the link in Chrome instead of
+the Facebook/Instagram in-app browser. SMS OTP stays visible under the WhatsApp button (desktop users).

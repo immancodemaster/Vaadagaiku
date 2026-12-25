@@ -25,6 +25,13 @@ type WaLogin = { code: string; secret: string; number: string; expiresAt: number
 // "Login with WhatsApp" shows only when our WhatsApp login number is set up (no SMS cost).
 const WA_ENABLED = !!process.env.NEXT_PUBLIC_WA_LOGIN_NUMBER;
 const WA_KEY = 'vg_wa_login';
+
+// Where to go after login, e.g. back to the listing a tenant was viewing. Our own pages only.
+const safeNext = (v: string | null | undefined) =>
+  v && /^\/(tenant|lender|mediator)(\/[A-Za-z0-9_\-/]*)?(\?[A-Za-z0-9_=&\-]*)?$/.test(v) ? v : null;
+const homeFor = (r: string) => (r === 'admin' ? '/admin' : r === 'lender' ? '/lender' : r === 'mediator' ? '/mediator' : '/tenant');
+// Use the return path only when it is inside this role's own area.
+const destFor = (r: string, next: string | null) => (next && next.startsWith(homeFor(r)) ? next : homeFor(r));
 type Role = 'tenant' | 'lender' | 'mediator';
 
 export default function LoginPage() {
@@ -38,6 +45,7 @@ export default function LoginPage() {
   const [countdown, setCountdown] = useState(0);
   const [wa, setWa]               = useState<WaLogin | null>(null);
   const waPolling = useRef(false);
+  const nextRef = useRef<string | null>(null);
   const confirmationRef = useRef<ConfirmationResult | null>(null);
   // 'mc' = OTP sent through our server (Message Central); 'firebase' = Firebase phone auth.
   const otpViaRef = useRef<'mc' | 'firebase'>('firebase');
@@ -48,16 +56,16 @@ export default function LoginPage() {
   // Redirect if already logged in with a profile
   useEffect(() => {
     if (!authLoading && firebaseUser && userProfile) {
-      if (userProfile.role === 'admin') router.replace('/admin');
-      else if (userProfile.role === 'lender') router.replace('/lender');
-      else if (userProfile.role === 'mediator') router.replace('/mediator');
-      else router.replace('/tenant');
+      if (nextRef.current === null) nextRef.current = safeNext(new URLSearchParams(window.location.search).get('next'));
+      router.replace(destFor(userProfile.role, nextRef.current));
     }
   }, [authLoading, firebaseUser, userProfile, router]);
 
   // Coming from "Contact owner" (/login?role=tenant): skip the role step.
   useEffect(() => {
-    const r = new URLSearchParams(window.location.search).get('role');
+    const params = new URLSearchParams(window.location.search);
+    nextRef.current = safeNext(params.get('next'));
+    const r = params.get('role');
     if (r === 'tenant' || r === 'lender' || r === 'mediator') { setRole(r); setStep('phone'); }
   }, []);
 
@@ -68,6 +76,7 @@ export default function LoginPage() {
       const saved = JSON.parse(localStorage.getItem(WA_KEY) || 'null');
       if (saved?.code && Date.now() < saved.expiresAt && (saved.role === 'tenant' || saved.role === 'lender' || saved.role === 'mediator')) {
         setRole(saved.role);
+        if (saved.next) nextRef.current = safeNext(saved.next);
         setWa({ code: saved.code, secret: saved.secret, number: saved.number, expiresAt: saved.expiresAt });
         setStep('wa');
       } else localStorage.removeItem(WA_KEY);
@@ -80,11 +89,14 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('/api/wa-login/start', { method: 'POST' });
+      const res = await fetch('/api/wa-login/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ next: nextRef.current ?? (role ? homeFor(role) : null) }),
+      });
       const body = await res.json().catch(() => ({}));
       if (!body.enabled || !body.code) { setError(t('wa_login_failed')); return; }
       const next: WaLogin = { code: body.code, secret: body.secret, number: body.number, expiresAt: body.expiresAt };
-      try { localStorage.setItem(WA_KEY, JSON.stringify({ ...next, role })); } catch {}
+      try { localStorage.setItem(WA_KEY, JSON.stringify({ ...next, role, next: nextRef.current })); } catch {}
       setWa(next);
       setStep('wa');
     } catch {
@@ -313,7 +325,7 @@ export default function LoginPage() {
       });
       await refreshProfile();
       trackPixel('CompleteRegistration', { content_name: role === 'lender' ? 'owner' : role === 'mediator' ? 'mediator' : 'tenant' });
-      router.replace(role === 'lender' ? '/lender' : role === 'mediator' ? '/mediator' : '/tenant');
+      router.replace(destFor(role!, nextRef.current));
     } catch {
       setError(t('failed_save'));
     } finally {

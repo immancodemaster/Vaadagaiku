@@ -31,7 +31,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
   const { firebaseUser } = useAuth();
   const { t, lang } = useLanguage();
   const router = useRouter();
-  const handleContact = () => (firebaseUser ? setShowPayModal(true) : router.push('/login?role=tenant'));
+  const handleContact = () => (firebaseUser ? setShowPayModal(true) : router.push(`/login?role=tenant&next=${encodeURIComponent(`/tenant?open=${property.id}`)}`));
 
   const typeConfig = TYPE_CONFIG[property.propertyType] ?? TYPE_CONFIG.residential;
   const isOccupied = !property.available;

@@ -23,7 +23,11 @@ export async function uidForPhone(digits: string): Promise<string> {
   }
 }
 
-const SAFE_NEXT = /^\/(lender|tenant|mediator|admin)?(\/[A-Za-z0-9_\-/]*)?$/;
+const SAFE_NEXT = /^\/((lender|tenant|mediator|admin)(\/[A-Za-z0-9_\-/]*)?(\?[A-Za-z0-9_=&\-]*)?)?$/;
+
+/** Our own page path only (no other sites), e.g. "/tenant?open=abc". */
+export const safeNextPath = (v: unknown): string | null =>
+  typeof v === 'string' && v.length < 200 && SAFE_NEXT.test(v) ? v : null;
 
 /** Makes a one-time login link token (the token itself is never stored, only its hash). */
 export async function createLoginLink(opts: { uid: string; phone: string; next: string; ttlMs: number; by: string }) {

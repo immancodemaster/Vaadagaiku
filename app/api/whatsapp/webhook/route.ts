@@ -70,10 +70,12 @@ export async function POST(req: Request) {
         continue;
       }
       const ref = db.collection('waLogins').doc(code);
+      let next = '/';
       const ok = await db.runTransaction(async (tx) => {
         const snap = await tx.get(ref);
         const d = snap.data();
         if (!d || d.status !== 'pending' || Date.now() > d.expiresAt) return false;
+        next = typeof d.next === 'string' ? d.next : '/';
         tx.update(ref, { status: 'verified', phone: digits, verifiedAt: admin.firestore.FieldValue.serverTimestamp() });
         return true;
       });
@@ -84,7 +86,7 @@ export async function POST(req: Request) {
       // Backup link, in case the browser tab closed while WhatsApp was open.
       if (process.env.WHATSAPP_SEND_REPLY === 'true') {
         const uid = await uidForPhone(digits);
-        const token = await createLoginLink({ uid, phone: digits, next: '/', ttlMs: 15 * 60 * 1000, by: 'whatsapp' });
+        const token = await createLoginLink({ uid, phone: digits, next, ttlMs: 15 * 60 * 1000, by: 'whatsapp' });
         await sendReply(
           m.from,
           `✅ Login aagiduchu! Vaadagaiku page ku thirumbi ponga.\nPage close aagiducha? Intha link tap pannunga (15 nimisham, oru thadava mattum):\n${origin}/l/${token}`,

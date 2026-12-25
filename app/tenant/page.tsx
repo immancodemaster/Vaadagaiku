@@ -1,7 +1,7 @@
 'use client';
 
 import { inTown, TownId } from '@/lib/areas';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, getDocs } from 'firebase/firestore';
@@ -84,6 +84,18 @@ export default function TenantPage() {
       setLoadingProps(false);
     }, () => setLoadingProps(false));
   }, []);
+
+  // Back from login (/tenant?open=<id>): reopen the listing they were looking at, once.
+  const openedFromLink = useRef(false);
+  useEffect(() => {
+    if (openedFromLink.current || !properties.length) return;
+    const id = new URLSearchParams(window.location.search).get('open');
+    if (!id) return;
+    openedFromLink.current = true;
+    const p = properties.find((x) => x.id === id);
+    if (p) setSelected(p);
+    router.replace('/tenant');
+  }, [properties, router]);
 
   const handleUnlock = (propertyId: string, phone: string, address: string) =>
     setUnlockedMap((prev) => ({ ...prev, [propertyId]: { phone, address } }));

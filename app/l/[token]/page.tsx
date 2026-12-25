@@ -41,7 +41,14 @@ export default function LoginLinkPage({ params }: { params: { token: string } })
         const cred = await signInWithCustomToken(auth, body.token);
         const snap = await getDoc(doc(db, 'users', cred.user.uid));
         // New number with no profile yet: the login page asks for role and name (no OTP needed).
-        router.replace(snap.exists() ? homeFor(snap.data()?.role) ?? body.next ?? '/' : '/login');
+        const next: string = typeof body.next === 'string' && body.next.startsWith('/') && !body.next.startsWith('//') ? body.next : '/';
+        if (!snap.exists()) {
+          // New number with no profile yet: login page asks role and name (no OTP), then returns here.
+          router.replace(next.startsWith('/tenant') ? `/login?role=tenant&next=${encodeURIComponent(next)}` : '/login');
+          return;
+        }
+        const home = homeFor(snap.data()?.role) ?? '/';
+        router.replace(home !== '/' && next.startsWith(home) ? next : home);
       } catch {
         setError(t('link_invalid'));
       }

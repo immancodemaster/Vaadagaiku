@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { db, admin } from '@/lib/firebase-admin';
-import { sha256, randomToken, waLoginNumber, WA_LOGIN_TTL } from '@/lib/server/loginLink';
+import { sha256, randomToken, waLoginNumber, WA_LOGIN_TTL, safeNextPath } from '@/lib/server/loginLink';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,10 +10,12 @@ export const dynamic = 'force-dynamic';
  * The user sends the code to our WhatsApp number; the webhook marks it verified with the
  * sender's number (WhatsApp has already verified that number). Costs nothing per login.
  */
-export async function POST() {
+export async function POST(req: Request) {
   const number = waLoginNumber();
   if (!number || !process.env.META_APP_SECRET) return Response.json({ enabled: false });
   try {
+    const body = await req.json().catch(() => ({}));
+    const next = safeNextPath(body?.next); // where the backup WhatsApp link lands (e.g. the listing)
     const secret = randomToken();
     const now = Date.now();
     for (let i = 0; i < 5; i++) {
@@ -27,6 +29,7 @@ export async function POST() {
           status: 'pending',
           secretHash: sha256(secret),
           expiresAt: now + WA_LOGIN_TTL,
+          next: next ?? '/',
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
         });
         return true;
