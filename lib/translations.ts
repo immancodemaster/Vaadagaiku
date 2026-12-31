@@ -57,6 +57,7 @@ const T = {
     // Property Card
     unlock_contact: 'Unlock Contact',
     contact_owner: 'Contact owner',
+    contact_mediator: 'Contact mediator',
     call_owner: 'Call',
     whatsapp: 'WhatsApp',
     copy_number: 'Copy number',
@@ -376,6 +377,7 @@ const T = {
     // Property Card
     unlock_contact: 'தொடர்பை திறக்கவும்',
     contact_owner: 'உரிமையாளரைத் தொடர்புகொள்ள',
+    contact_mediator: 'Mediator-ஐத் தொடர்புகொள்ள',
     call_owner: 'அழைக்க',
     whatsapp: 'WhatsApp',
     copy_number: 'எண்ணை நகலெடு',

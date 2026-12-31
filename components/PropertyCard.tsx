@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
-import { doc, updateDoc, increment, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, updateDoc, increment } from 'firebase/firestore';
 import { Property } from '@/types';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,6 +10,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { PosterBadge } from '@/components/MediatorFeeField';
 import { MapPin, Phone, Eye, Lock, Star, ChevronDown, ChevronUp, Home, Building2 } from 'lucide-react';
 import ContactActions from './ContactActions';
+import SaveButton from './SaveButton';
+import { loginToListing } from '@/lib/login-return';
 import { detailBadges } from '@/lib/rentDetails';
 import PaymentModal from './PaymentModal';
 
@@ -17,12 +19,10 @@ interface Props {
   property: Property;
   isLender?: boolean;
   isSaved?: boolean;
-  isLiked?: boolean;
   unlockedPhone?: string;
   unlockedAddress?: string;
   onUnlock?: (phone: string, address: string) => void;
   onSaveToggle?: (saved: boolean) => void;
-  onLikeToggle?: (liked: boolean) => void;
   /** Open the full detail sheet (single tap on the card). */
   onOpen?: () => void;
 }
@@ -34,31 +34,22 @@ const TYPE_CONFIG = {
 
 export default function PropertyCard({
   property, isLender,
-  isSaved = false, isLiked = false,
+  isSaved = false,
   unlockedPhone, unlockedAddress,
-  onUnlock, onSaveToggle, onLikeToggle, onOpen,
+  onUnlock, onSaveToggle, onOpen,
 }: Props) {
   const videoRef    = useRef<HTMLVideoElement>(null);
   const cardRef     = useRef<HTMLDivElement>(null);
-  const lastTapRef  = useRef(0);
-  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { firebaseUser } = useAuth();
   const { t, lang } = useLanguage();
   const router = useRouter();
-  const goLogin = () => router.push('/login?role=tenant');
 
   const [showPayModal, setShowPayModal] = useState(false);
   const [expanded, setExpanded]         = useState(false);
   const [viewCounted, setViewCounted]   = useState(false);
-  const [saved, setSaved]               = useState(isSaved);
-  const [liked, setLiked]               = useState(isLiked);
-  const [showHeart, setShowHeart]       = useState(false);
 
   const isUnlocked = !!unlockedPhone;
   const typeConfig = TYPE_CONFIG[property.propertyType] ?? TYPE_CONFIG.residential;
-
-  useEffect(() => { setSaved(isSaved); }, [isSaved]);
-  useEffect(() => { setLiked(isLiked); }, [isLiked]);
 
   // Autoplay on scroll + count view
   useEffect(() => {
@@ -82,66 +73,13 @@ export default function PropertyCard({
     return () => observer.disconnect();
   }, [property.id, viewCounted, isLender]);
 
-  const doLike = async () => {
-    if (isLender) return;
-    if (!firebaseUser) return goLogin();
-    const likeId = `${firebaseUser.uid}_${property.id}`;
-    const likeRef = doc(db, 'likes', likeId);
-    if (liked) {
-      await deleteDoc(likeRef).catch(() => {});
-      await updateDoc(doc(db, 'properties', property.id), { likesCount: increment(-1) }).catch(() => {});
-      setLiked(false);
-      onLikeToggle?.(false);
-    } else {
-      await setDoc(likeRef, { userId: firebaseUser.uid, propertyId: property.id, createdAt: serverTimestamp() });
-      await updateDoc(doc(db, 'properties', property.id), { likesCount: increment(1) }).catch(() => {});
-      setLiked(true);
-      onLikeToggle?.(true);
-      setShowHeart(true);
-      setTimeout(() => setShowHeart(false), 800);
-    }
-  };
-
-  // Double tap = like; single tap = open details (waits briefly to tell them apart).
-  const handleVideoTap = () => {
-    const now = Date.now();
-    if (now - lastTapRef.current < 350) {
-      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
-      tapTimerRef.current = null;
-      lastTapRef.current = 0;
-      doLike();
-      return;
-    }
-    lastTapRef.current = now;
-    if (onOpen) tapTimerRef.current = setTimeout(() => { tapTimerRef.current = null; onOpen(); }, 360);
-  };
-  useEffect(() => () => { if (tapTimerRef.current) clearTimeout(tapTimerRef.current); }, []);
-
-  const handleContact = () => (firebaseUser ? setShowPayModal(true) : goLogin());
-
-  const toggleSave = async () => {
-    if (isLender) return;
-    if (!firebaseUser) return goLogin();
-    const saveId = `${firebaseUser.uid}_${property.id}`;
-    const saveRef = doc(db, 'saves', saveId);
-    if (saved) {
-      await deleteDoc(saveRef).catch(() => {});
-      await updateDoc(doc(db, 'properties', property.id), { savesCount: increment(-1) }).catch(() => {});
-      setSaved(false);
-      onSaveToggle?.(false);
-    } else {
-      await setDoc(saveRef, { userId: firebaseUser.uid, propertyId: property.id, createdAt: serverTimestamp() });
-      await updateDoc(doc(db, 'properties', property.id), { savesCount: increment(1) }).catch(() => {});
-      setSaved(true);
-      onSaveToggle?.(true);
-    }
-  };
+  const handleContact = () => (firebaseUser ? setShowPayModal(true) : router.push(loginToListing(property.id)));
 
   return (
     <>
       <div ref={cardRef} className="card mb-4">
         {/* Video */}
-        <div className="relative bg-black" style={{ paddingTop: '56.25%' }} onClick={handleVideoTap}>
+        <div className="relative bg-black" style={{ paddingTop: '56.25%' }} onClick={onOpen}>
           {property.videoUrl ? (
             <video
               ref={videoRef}
@@ -193,12 +131,6 @@ export default function PropertyCard({
             <Eye size={10} /> {property.views ?? 0}
           </div>
 
-          {/* Double-tap like animation */}
-          {showHeart && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span className="text-5xl animate-ping" style={{ animationDuration: '0.6s', animationIterationCount: 1 }}>👍</span>
-            </div>
-          )}
         </div>
 
         {/* Content */}
@@ -210,29 +142,7 @@ export default function PropertyCard({
               <span className="text-gray-500 text-sm">{t('per_month')}</span>
             </div>
 
-            {/* Tenant: like + save buttons */}
-            {!isLender && (
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <button
-                  onClick={doLike}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-sm border transition-all ${
-                    liked ? 'bg-brand-50 border-brand-300 text-brand-600' : 'bg-gray-50 border-gray-200 text-gray-500'
-                  }`}
-                >
-                  <span>👍</span>
-                  <span className="text-xs font-medium">{liked ? t('liked') : t('like')}</span>
-                </button>
-                <button
-                  onClick={toggleSave}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-sm border transition-all ${
-                    saved ? 'bg-red-50 border-red-300 text-red-500' : 'bg-gray-50 border-gray-200 text-gray-500'
-                  }`}
-                >
-                  <span>❤️</span>
-                  <span className="text-xs font-medium">{saved ? t('saved') : t('save')}</span>
-                </button>
-              </div>
-            )}
+            {!isLender && <SaveButton propertyId={property.id} isSaved={isSaved} onSaveToggle={onSaveToggle} />}
 
             {/* Lender: stats */}
             {isLender && (
@@ -293,7 +203,7 @@ export default function PropertyCard({
                 onClick={handleContact}
                 className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white py-3 rounded-xl font-semibold text-base active:bg-brand-700 transition-colors"
               >
-                <Lock size={16} /> {t('contact_owner')}
+                <Lock size={16} /> {t(property.postedBy === 'mediator' ? 'contact_mediator' : 'contact_owner')}
               </button>
             )}
           </div>
