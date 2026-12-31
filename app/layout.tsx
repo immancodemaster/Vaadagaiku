@@ -5,6 +5,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import SplashGate from '@/components/SplashGate';
 import MetaPixel from '@/components/MetaPixel';
+import AndroidBackButton from '@/components/AndroidBackButton';
 import { InstallPromptCatcher } from '@/components/AddToHomeCard';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LanguageProvider>
             <SplashGate />
             <MetaPixel />
+            <AndroidBackButton />
             <InstallPromptCatcher />
             <main className="min-h-screen max-w-md mx-auto bg-white shadow-sm overflow-x-clip">
               {children}

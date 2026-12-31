@@ -7,6 +7,7 @@ import { MapPin, X, Star, Eye, Home, Building2, Lock } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { detailRows } from '@/lib/rentDetails';
+import { useBackToClose } from '@/hooks/useBackToClose';
 import ContactActions from './ContactActions';
 import PaymentModal from './PaymentModal';
 
@@ -26,6 +27,7 @@ const TYPE_CONFIG = {
 } as const;
 
 export default function PropertyDetailModal({ property, unlockedPhone, unlockedAddress, isLiked, isSaved, onClose, onUnlock }: Props) {
+  useBackToClose(onClose);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showPayModal, setShowPayModal] = useState(false);
   const { firebaseUser } = useAuth();

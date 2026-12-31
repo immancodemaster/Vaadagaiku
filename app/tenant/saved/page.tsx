@@ -31,7 +31,7 @@ export default function SavedPage() {
   const [unlockedMap, setUnlockedMap] = useState<Record<string, { phone: string; address: string }>>({});
 
   useEffect(() => {
-    if (!authLoading && !firebaseUser) router.replace('/login');
+    if (!authLoading && !firebaseUser) router.replace('/login?role=tenant&next=/tenant/saved');
   }, [authLoading, firebaseUser, router]);
 
   useEffect(() => {

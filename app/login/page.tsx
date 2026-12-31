@@ -456,7 +456,7 @@ export default function LoginPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                 onKeyDown={(e) => e.key === 'Enter' && sendOtp()}
-                className="flex-1 px-3 py-3 focus:outline-none text-gray-900"
+                className="flex-1 min-w-0 px-3 py-3 focus:outline-none text-gray-900"
                 autoFocus
               />
             </div>

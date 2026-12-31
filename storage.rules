@@ -1,10 +1,10 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Only owners (lenders) and admins upload listing videos and photos; tenants cannot (storage cost abuse).
+    // Only owners (lenders), mediators and admins upload listing videos and photos; tenants cannot (storage cost abuse).
     function canUpload() {
       return request.auth != null
-        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['lender', 'admin'];
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['lender', 'mediator', 'admin'];
     }
     match /properties/{userId}/{allPaths=**} {
       allow read: if request.auth != null;

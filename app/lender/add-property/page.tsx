@@ -320,7 +320,7 @@ export default function AddPropertyPage() {
               <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium text-sm">+91</span>
               <input type="tel" inputMode="numeric" maxLength={10} placeholder="98765 43210"
                 value={form.phone} onChange={(e) => update('phone', e.target.value.replace(/\D/g, ''))}
-                className="flex-1 px-3 py-3 focus:outline-none text-gray-900" />
+                className="flex-1 min-w-0 px-3 py-3 focus:outline-none text-gray-900" />
             </div>
             <FieldErr k="phone" />
           </div>

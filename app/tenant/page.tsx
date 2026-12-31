@@ -94,9 +94,10 @@ export default function TenantPage() {
     if (!id) return;
     openedFromLink.current = true;
     const p = properties.find((x) => x.id === id);
+    // Clean the address first, so the details sheet's Back step sits on top of a plain /tenant.
+    window.history.replaceState(null, '', '/tenant');
     if (p) setSelected(p);
-    router.replace('/tenant');
-  }, [properties, router]);
+  }, [properties]);
 
   const handleUnlock = (propertyId: string, phone: string, address: string) =>
     setUnlockedMap((prev) => ({ ...prev, [propertyId]: { phone, address } }));

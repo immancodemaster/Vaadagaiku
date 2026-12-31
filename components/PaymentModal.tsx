@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { usePass } from '@/hooks/usePass';
+import { useBackToClose } from '@/hooks/useBackToClose';
 import { useAppSettings } from '@/hooks/useAppSettings';
 import { isFreeMode } from '@/lib/app-settings';
 import { authedPost, ApiError } from '@/lib/api';
@@ -53,6 +54,7 @@ export async function confirmPass(orderId: string, attempts = 8): Promise<boolea
 }
 
 export default function PaymentModal({ property, onClose, onSuccess }: Props) {
+  useBackToClose(onClose);
   const { userProfile } = useAuth();
   const { t } = useLanguage();
   const { pass, loading: passLoading } = usePass();

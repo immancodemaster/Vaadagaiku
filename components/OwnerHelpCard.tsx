@@ -78,7 +78,7 @@ export default function OwnerHelpCard({ compact = false }: { compact?: boolean }
             <span className="px-3 py-3 text-gray-500 bg-gray-50 border-r border-gray-200 font-medium text-sm">+91</span>
             <input type="tel" inputMode="numeric" maxLength={10} placeholder={t('help_phone')} value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-              className="flex-1 px-3 py-3 focus:outline-none text-gray-900" />
+              className="flex-1 min-w-0 px-3 py-3 focus:outline-none text-gray-900" />
           </div>
           <input type="text" placeholder={t('help_area')} value={area} maxLength={80}
             onChange={(e) => setArea(e.target.value)} className="input-field" />

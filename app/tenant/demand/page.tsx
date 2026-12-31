@@ -41,7 +41,7 @@ export default function DemandPage() {
 
   useEffect(() => {
     if (loading) return;
-    if (!firebaseUser) { router.replace('/login?role=tenant'); return; }
+    if (!firebaseUser) { router.replace('/login?role=tenant&next=/tenant/demand'); return; }
     if (userProfile && userProfile.role !== 'tenant') router.replace('/');
   }, [loading, firebaseUser, userProfile, router]);
 
