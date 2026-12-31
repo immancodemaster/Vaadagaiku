@@ -10,6 +10,7 @@ import { Property } from '@/types';
 import { loadUnlockedContacts } from '@/lib/contacts';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import PropertyDetailModal from '@/components/PropertyDetailModal';
+import { PosterBadge } from '@/components/MediatorFeeField';
 import { ArrowLeft, MapPin } from 'lucide-react';
 
 type Tab = 'saved' | 'liked';
@@ -21,7 +22,7 @@ interface EnrichedProperty extends Property {
 
 export default function SavedPage() {
   const { firebaseUser, loading: authLoading } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('saved');
   const [savedProps, setSavedProps]   = useState<EnrichedProperty[]>([]);
@@ -66,6 +67,13 @@ export default function SavedPage() {
     load();
   }, [firebaseUser]);
 
+  const handleSaveToggle = (p: EnrichedProperty, saved: boolean) => {
+    const updated = { ...p, isSaved: saved };
+    setSelected((cur) => (cur?.id === p.id ? updated : cur));
+    setSavedProps((prev) => (saved ? [updated, ...prev.filter((x) => x.id !== p.id)] : prev.filter((x) => x.id !== p.id)));
+    setLikedProps((prev) => prev.map((x) => (x.id === p.id ? updated : x)));
+  };
+
   const list = tab === 'saved' ? savedProps : likedProps;
 
   if (authLoading || loading) {
@@ -92,6 +100,8 @@ export default function SavedPage() {
           >
             {t('saved_tab')} ({savedProps.length})
           </button>
+          {/* Like was replaced by Save; people who liked homes before can still find them here. */}
+          {likedProps.length > 0 && (
           <button
             onClick={() => setTab('liked')}
             className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
@@ -100,6 +110,7 @@ export default function SavedPage() {
           >
             {t('liked_tab')} ({likedProps.length})
           </button>
+          )}
         </div>
       </div>
 
@@ -130,7 +141,10 @@ export default function SavedPage() {
               <div className="flex gap-3 p-3">
                 {/* Thumbnail */}
                 <div className="w-24 h-20 bg-gray-200 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center">
-                  {p.videoUrl ? (
+                  {p.photos?.length ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.photos[0]} alt={p.title} loading="lazy" className="w-full h-full object-cover" />
+                  ) : p.videoUrl ? (
                     <video src={p.videoUrl} className="w-full h-full object-cover" muted playsInline preload="metadata" />
                   ) : (
                     <span className="text-gray-400 text-2xl">🏠</span>
@@ -147,11 +161,7 @@ export default function SavedPage() {
                     <MapPin size={11} />
                     <span className="truncate">{p.location}</span>
                   </div>
-                  <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
-                    <span>👍 {p.likesCount ?? 0}</span>
-                    <span>❤️ {p.savesCount ?? 0}</span>
-                    {p.isLiked && p.isSaved && <span className="text-purple-500">{t('liked_and_saved')}</span>}
-                  </div>
+                  <div className="mt-2"><PosterBadge postedBy={p.postedBy} fee={p.mediatorFee} lang={lang} /></div>
                 </div>
               </div>
             </button>
@@ -162,11 +172,11 @@ export default function SavedPage() {
       {selected && (
         <PropertyDetailModal
           property={selected}
-          isLiked={selected.isLiked}
           isSaved={selected.isSaved}
           unlockedPhone={unlockedMap[selected.id]?.phone}
           unlockedAddress={unlockedMap[selected.id]?.address}
           onClose={() => setSelected(null)}
+          onSaveToggle={(saved) => handleSaveToggle(selected, saved)}
           onUnlock={(phone, address) => {
             setUnlockedMap((prev) => ({ ...prev, [selected.id]: { phone, address } }));
           }}
