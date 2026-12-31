@@ -1,6 +1,6 @@
 'use client';
 
-import { inTown, TownId } from '@/lib/areas';
+import { inTown, matchesLocation, TownId } from '@/lib/areas';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
@@ -32,7 +32,6 @@ export default function TenantPage() {
   const [properties, setProperties]     = useState<Property[]>([]);
   const [unlockedMap, setUnlockedMap]   = useState<UnlockedMap>({});
   const [savedIds, setSavedIds]         = useState<Set<string>>(new Set());
-  const [likedIds, setLikedIds]         = useState<Set<string>>(new Set());
   const [loadingProps, setLoadingProps] = useState(true);
   const [selected, setSelected]         = useState<Property | null>(null);
   const [filters, setFilters] = useState({ town: '' as TownId | '', location: '', minRent: '', maxRent: '', propertyType: '' as '' | 'residential' | 'commercial' });
@@ -61,14 +60,12 @@ export default function TenantPage() {
   useEffect(() => {
     if (!firebaseUser) return;
     const loadData = async () => {
-      const [map, saveSnap, likeSnap] = await Promise.all([
+      const [map, saveSnap] = await Promise.all([
         loadUnlockedContacts(firebaseUser.uid),
         getDocs(query(collection(db, 'saves'), where('userId', '==', firebaseUser.uid))),
-        getDocs(query(collection(db, 'likes'), where('userId', '==', firebaseUser.uid))),
       ]);
       setUnlockedMap(map);
       setSavedIds(new Set(saveSnap.docs.map((d) => d.data().propertyId as string)));
-      setLikedIds(new Set(likeSnap.docs.map((d) => d.data().propertyId as string)));
     };
     loadData();
   }, [firebaseUser]);
@@ -105,12 +102,9 @@ export default function TenantPage() {
   const handleSaveToggle = (propertyId: string, saved: boolean) =>
     setSavedIds((prev) => { const n = new Set(prev); saved ? n.add(propertyId) : n.delete(propertyId); return n; });
 
-  const handleLikeToggle = (propertyId: string, liked: boolean) =>
-    setLikedIds((prev) => { const n = new Set(prev); liked ? n.add(propertyId) : n.delete(propertyId); return n; });
-
   const filtered = properties.filter((p) => {
     const townMatch = inTown(p.location, filters.town);
-    const locMatch  = !filters.location     || p.location.toLowerCase().includes(filters.location.toLowerCase());
+    const locMatch  = matchesLocation(p.location, filters.location);
     const minMatch  = !filters.minRent      || p.rent >= Number(filters.minRent);
     const maxMatch  = !filters.maxRent      || p.rent <= Number(filters.maxRent);
     const typeMatch = !filters.propertyType || p.propertyType === filters.propertyType;
@@ -192,12 +186,11 @@ export default function TenantPage() {
             {filtered.map((p) => (
               <PropertyCard
                 key={p.id} property={p}
-                isSaved={savedIds.has(p.id)} isLiked={likedIds.has(p.id)}
+                isSaved={savedIds.has(p.id)}
                 unlockedPhone={unlockedMap[p.id]?.phone}
                 unlockedAddress={unlockedMap[p.id]?.address}
                 onUnlock={(phone, address) => handleUnlock(p.id, phone, address)}
                 onSaveToggle={(saved) => handleSaveToggle(p.id, saved)}
-                onLikeToggle={(liked) => handleLikeToggle(p.id, liked)}
                 onOpen={() => setSelected(p)}
               />
             ))}
@@ -208,11 +201,11 @@ export default function TenantPage() {
       {selected && (
         <PropertyDetailModal
           property={selected}
-          isLiked={likedIds.has(selected.id)}
           isSaved={savedIds.has(selected.id)}
           unlockedPhone={unlockedMap[selected.id]?.phone}
           unlockedAddress={unlockedMap[selected.id]?.address}
           onClose={() => setSelected(null)}
+          onSaveToggle={(saved) => handleSaveToggle(selected.id, saved)}
           onUnlock={(phone, address) => handleUnlock(selected.id, phone, address)}
         />
       )}

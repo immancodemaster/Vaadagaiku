@@ -10,14 +10,17 @@ import { detailRows } from '@/lib/rentDetails';
 import { useBackToClose } from '@/hooks/useBackToClose';
 import ContactActions from './ContactActions';
 import PaymentModal from './PaymentModal';
+import SaveButton from './SaveButton';
+import { PosterBadge } from './MediatorFeeField';
+import { loginToListing } from '@/lib/login-return';
 
 interface Props {
   property: Property;
   unlockedPhone?: string;
   unlockedAddress?: string;
-  isLiked?: boolean;
   isSaved?: boolean;
   onClose: () => void;
+  onSaveToggle?: (saved: boolean) => void;
   onUnlock?: (phone: string, address: string) => void;
 }
 
@@ -26,14 +29,14 @@ const TYPE_CONFIG = {
   commercial:  { label: 'Commercial', Icon: Building2, bg: 'bg-accent-100 text-accent-700' },
 } as const;
 
-export default function PropertyDetailModal({ property, unlockedPhone, unlockedAddress, isLiked, isSaved, onClose, onUnlock }: Props) {
+export default function PropertyDetailModal({ property, unlockedPhone, unlockedAddress, isSaved, onClose, onUnlock, onSaveToggle }: Props) {
   useBackToClose(onClose);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showPayModal, setShowPayModal] = useState(false);
   const { firebaseUser } = useAuth();
   const { t, lang } = useLanguage();
   const router = useRouter();
-  const handleContact = () => (firebaseUser ? setShowPayModal(true) : router.push(`/login?role=tenant&next=${encodeURIComponent(`/tenant?open=${property.id}`)}`));
+  const handleContact = () => (firebaseUser ? setShowPayModal(true) : router.push(loginToListing(property.id)));
 
   const typeConfig = TYPE_CONFIG[property.propertyType] ?? TYPE_CONFIG.residential;
   const isOccupied = !property.available;
@@ -149,12 +152,10 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
               <span>{property.location}</span>
             </div>
 
-            {/* Stats */}
-            <div className="flex items-center gap-4 mb-3 text-sm text-gray-500">
-              <span>👍 {property.likesCount ?? 0} {t('likes_count')}</span>
-              <span>❤️ {property.savesCount ?? 0} {t('saves_count')}</span>
-              {isLiked && <span className="text-brand-600 font-medium">{t('you_liked')}</span>}
-              {isSaved && <span className="text-red-500 font-medium">{t('you_saved')}</span>}
+            {/* Who posted it (and the mediator's fee) + save */}
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <PosterBadge postedBy={property.postedBy} fee={property.mediatorFee} lang={lang} />
+              <SaveButton propertyId={property.id} isSaved={!!isSaved} onSaveToggle={onSaveToggle} />
             </div>
 
             {/* Local rent details */}
@@ -195,7 +196,7 @@ export default function PropertyDetailModal({ property, unlockedPhone, unlockedA
                     onClick={handleContact}
                     className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white py-3 rounded-xl font-semibold text-base active:bg-brand-700 transition-colors"
                   >
-                    <Lock size={16} /> {t('contact_owner')}
+                    <Lock size={16} /> {t(property.postedBy === 'mediator' ? 'contact_mediator' : 'contact_owner')}
                   </button>
                 )}
               </div>
