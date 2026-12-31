@@ -365,7 +365,7 @@ export default function EditPropertyPage() {
                 maxLength={10}
                 value={form.phone}
                 onChange={(e) => update('phone', e.target.value.replace(/\D/g, ''))}
-                className="flex-1 px-3 py-3 focus:outline-none text-gray-900"
+                className="flex-1 min-w-0 px-3 py-3 focus:outline-none text-gray-900"
               />
             </div>
           </div>

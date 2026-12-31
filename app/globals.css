@@ -38,6 +38,7 @@
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 4px;
+  height: 4px; /* sideways bars; without this they are 15px thick on phones */
 }
 ::-webkit-scrollbar-track {
   background: transparent;
